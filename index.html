@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selçuklu Akademi | AÖL Sınav Atölyesi</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- PDF.js (Mozilla) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .compare-container {
+            position: relative;
+            user-select: none;
+            max-width: 100%;
+        }
+        .compare-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .compare-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #2563eb;
+            transform: translateX(-50%);
+            pointer-events: none;
+            z-index: 15;
+        }
+        #canvas-clean {
+            max-width: 100%;
+            height: auto;
+        }
+        #canvas-original {
+            width: 100%;
+            height: 100%;
+        }
+        .compare-handle {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 36px;
+            height: 36px;
+            background: #2563eb;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+            cursor: ew-resize;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Üst Bilgi Çubuğu -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 text-white p-2 rounded-xl shadow-xs">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="2" y="7" width="2" height="14"/>
+                        <polygon points="1.8,7 3,3.5 4.2,7"/>
+                        <rect x="20" y="7" width="2" height="14"/>
+                        <polygon points="19.8,7 21,3.5 22.2,7"/>
+                        <path d="M6.5 14a5.5 5.5 0 0 1 11 0z"/>
+                        <rect x="11.4" y="4.5" width="1.2" height="4.2"/>
+                        <rect x="5.5" y="14" width="13" height="7" rx="0.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                        Selçuklu Akademi <span class="text-blue-600 font-semibold">| AÖL Sınav Atölyesi</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-500">Fî Sebîlillâh Eğitim Hizmeti • Biyoloji • Kimya • Fizik ve Tüm Dersler</p>
+                </div>
+            </div>
+
+            <!-- Adım Göstergesi -->
+            <div class="hidden md:flex items-center gap-2 text-xs">
+                <span id="step-1-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">
+                    <span class="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+                    PDF Yükle
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+                <span id="step-2-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 font-medium border border-slate-200">
+                    <span class="w-4 h-4 rounded-full bg-slate-300 text-slate-700 text-[10px] font-bold flex items-center justify-center">2</span>
+                    Ders Seç & Temizle
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+                <span id="step-3-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 font-medium border border-slate-200">
+                    <span class="w-4 h-4 rounded-full bg-slate-300 text-slate-700 text-[10px] font-bold flex items-center justify-center">3</span>
+                    Temiz PDF İndir
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 font-medium">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Çevrimdışı & Güvenli
+                </span>
+                <button id="btn-add-more-pdf" class="hidden text-xs font-medium text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg border border-blue-200 transition flex items-center gap-1.5">
+                    <i data-lucide="file-plus" class="w-3.5 h-3.5"></i> PDF Ekle
+                </button>
+                <button id="btn-reset" class="hidden text-xs font-medium text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-1.5 rounded-lg border border-slate-200 transition flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Sıfırla
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bildirim Kutusu -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- BÖLÜM 1: PDF YÜKLEME EKRANI -->
+        <div id="upload-section" class="max-w-2xl mx-auto my-12">
+            <div id="drop-zone" class="bg-white border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-10 text-center transition-all cursor-pointer shadow-sm group">
+                <input type="file" id="file-input" accept="application/pdf" multiple class="hidden">
+                
+                <div class="w-16 h-16 bg-blue-50 border border-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-5 group-hover:scale-105 transition-transform">
+                    <i data-lucide="upload-cloud" class="w-8 h-8"></i>
+                </div>
+                
+                <h2 class="text-xl font-bold text-slate-900 mb-2">AÖL Sınav Kitapçığı PDF'lerini Yükleyin</h2>
+                <p class="text-sm text-slate-500 mb-6 max-w-md mx-auto">
+                    Tek bir kitapçık veya birden fazla oturum PDF'ini (1., 2., 3. Oturum vb.) aynı anda sürükleyip bırakın ya da seçin. Tüm işlemler bilgisayarınızda gerçekleşir.
+                </p>
+                
+                <button type="button" onclick="document.getElementById('file-input').click()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                    <i data-lucide="folder-open" class="w-4 h-4"></i>
+                    PDF Dosyası / Dosyaları Seç
+                </button>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 grid grid-cols-3 gap-4 text-xs text-slate-500">
+                    <div class="flex flex-col items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i>
+                        <span>Filigranı İz Bırakmadan Siler</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5">
+                        <i data-lucide="scissors" class="w-4 h-4 text-amber-600"></i>
+                        <span>Sadece Seçili Dersi Keser</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5">
+                        <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Siyah-Beyaz Optik Form Ekler</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analiz Yükleniyor Durumu -->
+            <div id="analyzing-box" class="hidden mt-6 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm text-center">
+                <div class="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-3"></div>
+                <h3 class="font-semibold text-slate-800" id="analyzing-title">Kitapçık Analiz Ediliyor...</h3>
+                <p class="text-xs text-slate-500 mt-1" id="analyzing-status">Sayfalar taranıyor ve ders kodları tespit ediliyor...</p>
+                <div class="w-full bg-slate-100 rounded-full h-2 mt-4 overflow-hidden">
+                    <div id="analyzing-progress" class="bg-blue-600 h-2 rounded-full transition-all duration-200" style="width: 10%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BÖLÜM 2: SADE ÇALIŞMA STÜDYOSU -->
+        <div id="workspace-section" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- SOL PANEL: Kontroller (4 Kolon - Bağımsız Kaydırmalı) -->
+            <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1.5 overscroll-contain">
+                
+                <!-- 0. Yurt & Talebe Bilgisi Kartı -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-3.5 bg-blue-600 text-white flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <rect x="2" y="7" width="2" height="14"/>
+                                <polygon points="1.8,7 3,3.5 4.2,7"/>
+                                <rect x="20" y="7" width="2" height="14"/>
+                                <polygon points="19.8,7 21,3.5 22.2,7"/>
+                                <path d="M6.5 14a5.5 5.5 0 0 1 11 0z"/>
+                                <rect x="11.4" y="4.5" width="1.2" height="4.2"/>
+                                <rect x="5.5" y="14" width="13" height="7" rx="0.5"/>
+                            </svg>
+                            <h2 class="font-bold text-xs sm:text-sm">Yurt & Talebe Bilgileri</h2>
+                        </div>
+                        <span class="text-[10px] bg-white/20 text-white px-2 py-0.5 rounded-full font-medium">PDF Başlığı</span>
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <div>
+                            <label for="dormitory-input" class="block text-xs font-medium text-slate-600 mb-1">
+                                Yurt veya Kurum Adı:
+                            </label>
+                            <div class="relative">
+                                <svg class="w-4 h-4 text-blue-600 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <rect x="2" y="7" width="2" height="14"/>
+                                    <polygon points="1.8,7 3,3.5 4.2,7"/>
+                                    <rect x="20" y="7" width="2" height="14"/>
+                                    <polygon points="19.8,7 21,3.5 22.2,7"/>
+                                    <path d="M6.5 14a5.5 5.5 0 0 1 11 0z"/>
+                                    <rect x="11.4" y="4.5" width="1.2" height="4.2"/>
+                                    <rect x="5.5" y="14" width="13" height="7" rx="0.5"/>
+                                </svg>
+                                <input type="text" id="dormitory-input" value="SİTELER TALEBE YURDU" placeholder="Örn: SİTELER TALEBE YURDU"
+                                       class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white uppercase transition">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="student-input" class="block text-xs font-medium text-slate-600 mb-1">
+                                Talebe Adı Soyadı <span class="text-slate-400 font-normal">(İsteğe bağlı)</span>:
+                            </label>
+                            <div class="relative">
+                                <i data-lucide="user" class="w-4 h-4 text-blue-600 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="student-input" value="" placeholder="Örn: Ali YILDIZ"
+                                       class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1.5 leading-snug">
+                                Başlığa <strong>(Ali YILDIZ)</strong> şeklinde eklenir ve PDF dosya adı otomatik buna göre verilir.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. Ders Seçim Kartı -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="list-filter" class="w-4 h-4 text-blue-600"></i>
+                            <h2 class="font-bold text-xs sm:text-sm text-slate-800">1. Ayıklanacak Dersi Seçin</h2>
+                        </div>
+                        <span id="course-count-badge" class="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">0 Ders</span>
+                    </div>
+
+                    <div class="p-4">
+                        <div class="relative mb-3">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="course-search" placeholder="Ders adı veya kodu ara (örn: Biyoloji, 441)..." 
+                                   class="w-full pl-9 pr-3 py-2 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                        </div>
+
+                        <div class="flex gap-1.5 mb-3">
+                            <button id="btn-select-all-courses" class="flex-1 text-[11px] py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg font-medium transition">
+                                Tümünü Tikle
+                            </button>
+                            <button id="btn-filter-selected-only" class="flex-1 text-[11px] py-1.5 px-2 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 text-slate-700 border border-slate-200 rounded-lg font-medium transition">
+                                Sadece Seçililer
+                            </button>
+                            <button id="btn-clear-courses" class="text-[11px] py-1.5 px-2.5 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 border border-slate-200 rounded-lg font-medium transition">
+                                Temizle
+                            </button>
+                        </div>
+
+                        <!-- İlgisiz Soruları Otomatik Maskeleme Anahtarı -->
+                        <div class="mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-amber-900 flex items-center gap-1">
+                                    <i data-lucide="scissors" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                                    <span>İlgisiz Soruları Otomatik Sil</span>
+                                </div>
+                                <div class="text-[11px] text-amber-800/80 leading-tight mt-0.5">Aynı sayfadaki önceki ve sonraki ders sorularını beyazla kapatır.</div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                <input type="checkbox" id="toggle-smart-mask" class="sr-only peer" checked>
+                                <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                            </label>
+                        </div>
+
+                        <!-- Ders Listesi -->
+                        <div id="course-list" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- 1.5 Seçili Dersler Kontrol & Teyit Listesi -->
+                <div id="selected-courses-summary-card" class="bg-white rounded-2xl border-2 border-emerald-200 shadow-sm overflow-hidden">
+                    <div class="p-3 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+                            <div class="min-w-0">
+                                <h2 class="font-bold text-xs sm:text-sm text-emerald-950 truncate" id="selected-summary-title">Seçili Dersler (Teyit Listesi)</h2>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span id="selected-summary-count" class="text-[11px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">0 Ders</span>
+                            <button type="button" id="btn-copy-selected-list" title="Seçili ders listesini kopyala" class="p-1 rounded-lg bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <div id="selected-courses-summary-list" class="max-h-56 overflow-y-auto space-y-1 pr-1 text-xs">
+                            <div class="text-slate-400 text-center py-3">Henüz ders seçilmedi.</div>
+                        </div>
+                        <div id="selected-summary-footer" class="hidden mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                            <span id="selected-summary-pages-info">Toplam 0 soru sayfası</span>
+                            <span class="text-emerald-700 font-medium">Yanlış seçileni × ile çıkarın</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Cevap Formu ve Cevap Anahtarı -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="key-round" class="w-4 h-4 text-blue-600"></i>
+                            <h2 class="font-bold text-xs sm:text-sm text-slate-800">2. Optik Form & Cevap Anahtarı</h2>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="include-answers" class="sr-only peer" checked>
+                            <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+
+                    <div id="answer-options-body" class="p-4 space-y-3 text-xs">
+                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <div class="pr-2">
+                                    <div class="font-semibold text-slate-800 flex items-center gap-1.5">
+                                        <i data-lucide="check-circle" class="w-3.5 h-3.5 text-blue-600"></i>
+                                        <span>Siyah-Beyaz "CEVAP FORMU" Ekle</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">Her seçili ders için kendi adıyla form ekler.</div>
+                                </div>
+                                <input type="checkbox" id="include-blank-form" checked class="w-4 h-4 accent-blue-600 rounded">
+                            </label>
+                            
+                            <button type="button" id="btn-toggle-filled-form" class="w-full py-2 px-3 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-800 hover:text-white hover:border-slate-800 text-slate-700 transition flex items-center justify-center gap-1.5 shadow-2xs">
+                                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                                <span id="filled-form-btn-text">Cevap Formunu Kodla (Çözümlü Yap)</span>
+                            </button>
+                        </div>
+
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                            <input type="radio" name="answer-mode" value="smart" checked class="mt-0.5 accent-blue-600">
+                            <div>
+                                <div class="font-semibold text-slate-800">Akıllı Cevap Anahtarı Ekle (Önerilen)</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Seçili derslerin 1-10 cevaplarını ayıklayıp PDF sonuna ekler.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3. Filigran ve Metin Netleştirme Ayarları -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="wand-2" class="w-4 h-4 text-blue-600"></i>
+                            <h2 class="font-bold text-xs sm:text-sm text-slate-800">3. Filigran & Netlik Ayarı</h2>
+                        </div>
+                        <button id="btn-reset-filters" class="text-xs font-medium text-blue-600 hover:underline">Varsayılan</button>
+                    </div>
+
+                    <div class="p-4 space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-medium text-slate-700">Kırmızı/Pembe Silme Gücü</span>
+                                <span id="val-red-threshold" class="font-bold text-blue-600">40</span>
+                            </div>
+                            <input type="range" id="slider-red-threshold" min="5" max="50" value="40" class="w-full accent-blue-600 cursor-pointer">
+                            <p class="text-[11px] text-slate-500 mt-0.5">Filigran izi kalırsa düşürün (14-18); yazılar incelirse yükseltin.</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-medium text-slate-700">Siyah Metin Netleştirme</span>
+                                <span id="val-contrast" class="font-bold text-blue-600">%120</span>
+                            </div>
+                            <input type="range" id="slider-contrast" min="100" max="180" value="120" class="w-full accent-blue-600 cursor-pointer">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-medium text-slate-700">PDF Baskı Çözünürlüğü</span>
+                                <span id="val-scale" class="font-bold text-blue-600">3.0x (300 DPI PNG)</span>
+                            </div>
+                            <select id="select-scale" class="w-full text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
+                                <option value="1.5">1.5x (Hızlı - Standart)</option>
+                                <option value="2.0">2.0x (İyi - Baskı Kalitesi)</option>
+                                <option value="2.5">2.5x (Yüksek Netlik)</option>
+                                <option value="3.0" selected>3.0x (300 DPI - Kayıpsız PNG, Maksimum Netlik)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- İNDİRME BUTONU (Sol Panel Altına Sabit) -->
+                <div class="sticky bottom-0 pt-2 pb-1 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc] to-transparent z-10">
+                    <button id="btn-export-pdf" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-5 rounded-2xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2.5 text-sm">
+                        <i data-lucide="download" class="w-5 h-5"></i>
+                        <span id="export-btn-text">Temiz PDF Oluştur ve İndir</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SAĞ PANEL: Canlı Önizleme (8 Kolon) -->
+            <div class="lg:col-span-8 flex flex-col gap-5">
+                
+                <!-- Seçilen Sayfalar Şeridi -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                <i data-lucide="layers" class="w-4 h-4 text-blue-600"></i>
+                                Yeni PDF'e Dahil Edilecek Sayfalar
+                            </h3>
+                            <p class="text-xs text-slate-500">Önizlemek için sayfaya tıklayın veya sağdan manuel sayfa numarası ekleyin.</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="manual-page-input" min="1" placeholder="Sayfa No" class="w-24 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500">
+                            <button id="btn-add-manual-page" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ekle
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="selected-pages-bar" class="flex flex-wrap gap-2 min-h-[38px] p-2 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="text-xs text-slate-400 self-center px-2">Henüz ders veya sayfa seçilmedi...</span>
+                    </div>
+                </div>
+
+                <!-- Canlı Filigran Temizleme Önizleme Alanı -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200" id="preview-page-label">
+                                Sayfa Önizleme: -
+                            </span>
+                            <div class="flex items-center gap-1">
+                                <button id="btn-prev-preview" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 disabled:opacity-40" title="Önceki Sayfa">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <button id="btn-next-preview" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 disabled:opacity-40" title="Sonraki Sayfa">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Görünüm Modu Seçici -->
+                        <div class="flex items-center bg-slate-200/70 p-1 rounded-xl text-xs font-medium">
+                            <button id="mode-clean" class="px-3 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition">Temizlenmiş</button>
+                            <button id="mode-split" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Karşılaştır</button>
+                            <button id="mode-original" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Orijinal</button>
+                        </div>
+
+                        <!-- Yakınlaştırma -->
+                        <div class="flex items-center gap-1.5">
+                            <button id="btn-zoom-out" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600">
+                                <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                            </button>
+                            <span id="zoom-level" class="text-xs font-semibold text-slate-600 w-11 text-center">100%</span>
+                            <button id="btn-zoom-in" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600">
+                                <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Canvas / Görüntü Alanı -->
+                    <div class="relative bg-slate-100 overflow-auto max-h-[760px] flex justify-center p-4 sm:p-6 min-h-[500px]" id="canvas-scroll-area">
+                        <div id="preview-placeholder" class="self-center text-center text-slate-400">
+                            <i data-lucide="eye" class="w-12 h-12 mx-auto mb-2 opacity-40"></i>
+                            <p class="text-sm font-medium">Önizlemek için sol taraftan bir ders seçin</p>
+                        </div>
+
+                        <div id="canvas-wrapper" class="hidden compare-container shadow-lg border border-slate-200 rounded-lg bg-white origin-top transition-transform duration-150 self-start">
+                            <canvas id="canvas-clean" class="block"></canvas>
+                            <div id="compare-overlay" class="compare-overlay hidden" style="clip-path: inset(0 50% 0 0);">
+                                <canvas id="canvas-original" class="block"></canvas>
+                            </div>
+                            <div id="compare-line" class="compare-line hidden" style="left: 50%;"></div>
+                            <div id="compare-handle" class="compare-handle hidden" style="left: 50%;" title="Sağa/Sola Kaydır">
+                                <i data-lucide="chevrons-left-right" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Optik Form ve Cevap Anahtarı Önizleme Kutusu -->
+                    <div id="smart-answer-preview-box" class="hidden border-t border-slate-200 bg-slate-50 p-4">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                            <div id="blank-form-preview-col" class="md:col-span-5 flex flex-col items-center">
+                                <div class="text-[11px] font-bold text-slate-700 mb-1.5 flex items-center gap-1">
+                                    <i data-lucide="grid" class="w-3.5 h-3.5 text-blue-600"></i>
+                                    <span>Siyah-Beyaz Optik Formlar</span>
+                                </div>
+                                <div id="blank-form-html-preview" class="flex flex-wrap justify-center gap-3 w-full select-none"></div>
+                            </div>
+
+                            <div id="answers-list-col" class="md:col-span-7">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                                        Ayıklanmış Cevap Anahtarı
+                                    </h4>
+                                    <span class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">1-10 Cevaplar</span>
+                                </div>
+                                <div id="smart-answer-cards" class="grid grid-cols-1 gap-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- PDF Oluşturma İlerleme Modalı -->
+    <div id="export-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center">
+            <div class="w-14 h-14 bg-blue-50 border border-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="file-cog" class="w-7 h-7 animate-pulse"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Temiz PDF Hazırlanıyor...</h3>
+            <p class="text-xs text-slate-500 mt-1">Sayfalardaki filigranlar temizleniyor ve baskıya hazır hale getiriliyor.</p>
+            
+            <div class="w-full bg-slate-100 rounded-full h-3 mt-5 overflow-hidden">
+                <div id="export-progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-xs font-medium text-slate-600 mt-2">
+                <span id="export-step-text">Başlatılıyor...</span>
+                <span id="export-percent-text">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        lucide.createIcons();
+
+        const state = {
+            pdfDocs: [],
+            pageMap: [],
+            fileName: '',
+            dormitoryName: 'SİTELER TALEBE YURDU',
+            studentName: '',
+            totalPages: 0,
+            pageTexts: [],
+            courses: [],
+            answerPages: [],
+            selectedCourseCodes: new Set(),
+            selectedPages: [],
+            currentPreviewPage: null,
+            previewMode: 'clean',
+            smartMaskEnabled: true,
+            showSelectedOnly: false,
+            includeBlankForm: true,
+            fillOpticForm: false,
+            zoom: 1.0,
+            redThreshold: 40,
+            contrast: 120,
+            exportScale: 3.0
+        };
+
+        const el = {
+            uploadSection: document.getElementById('upload-section'),
+            workspaceSection: document.getElementById('workspace-section'),
+            dropZone: document.getElementById('drop-zone'),
+            fileInput: document.getElementById('file-input'),
+            analyzingBox: document.getElementById('analyzing-box'),
+            analyzingStatus: document.getElementById('analyzing-status'),
+            analyzingProgress: document.getElementById('analyzing-progress'),
+            dormitoryInput: document.getElementById('dormitory-input'),
+            studentInput: document.getElementById('student-input'),
+            courseList: document.getElementById('course-list'),
+            courseSearch: document.getElementById('course-search'),
+            courseCountBadge: document.getElementById('course-count-badge'),
+            selectedSummaryTitle: document.getElementById('selected-summary-title'),
+            selectedSummaryCount: document.getElementById('selected-summary-count'),
+            selectedSummaryList: document.getElementById('selected-courses-summary-list'),
+            selectedSummaryFooter: document.getElementById('selected-summary-footer'),
+            selectedSummaryPagesInfo: document.getElementById('selected-summary-pages-info'),
+            selectedPagesBar: document.getElementById('selected-pages-bar'),
+            previewPlaceholder: document.getElementById('preview-placeholder'),
+            canvasWrapper: document.getElementById('canvas-wrapper'),
+            canvasClean: document.getElementById('canvas-clean'),
+            canvasOriginal: document.getElementById('canvas-original'),
+            compareOverlay: document.getElementById('compare-overlay'),
+            compareLine: document.getElementById('compare-line'),
+            compareHandle: document.getElementById('compare-handle'),
+            previewPageLabel: document.getElementById('preview-page-label'),
+            smartAnswerBox: document.getElementById('smart-answer-preview-box'),
+            smartAnswerCards: document.getElementById('smart-answer-cards'),
+            blankFormHtmlPreview: document.getElementById('blank-form-html-preview'),
+            blankFormPreviewCol: document.getElementById('blank-form-preview-col'),
+            answersListCol: document.getElementById('answers-list-col'),
+            btnAddMorePdf: document.getElementById('btn-add-more-pdf'),
+            btnReset: document.getElementById('btn-reset'),
+            exportModal: document.getElementById('export-modal')
+        };
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                info: 'bg-slate-800 text-white',
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-600 text-white',
+                error: 'bg-rose-600 text-white'
+            };
+            const div = document.createElement('div');
+            div.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2`;
+            div.textContent = msg;
+            container.appendChild(div);
+            setTimeout(() => div.remove(), 4000);
+        }
+
+        function getCourseOpticFormTitle(course) {
+            if (!course) return 'CEVAP FORMU';
+            return `${formatCourseFooterLabel(course)} Cevap Formu`;
+        }
+
+        function getSelectedCoursesEndingOnPage(pageNum) {
+            return state.courses.filter(c =>
+                state.selectedCourseCodes.has(c.uniqueId) && c.endPage === pageNum
+            );
+        }
+
+        function processPageCanvas(srcCanvas, dstCanvas, pageNum, renderScale, redThreshold, contrastPct, options = {}) {
+            const width = srcCanvas.width;
+            const height = srcCanvas.height;
+
+            dstCanvas.width = width;
+            dstCanvas.height = height;
+
+            const srcCtx = srcCanvas.getContext('2d');
+            const dstCtx = dstCanvas.getContext('2d');
+
+            const imgData = srcCtx.getImageData(0, 0, width, height);
+            const data = imgData.data;
+            const gamma = contrastPct / 100;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+
+                const maxGB = Math.max(g, b);
+                const minC = Math.min(r, g, b);
+                const redDominance = r - maxGB;
+                const avgGB = (g + b) * 0.5;
+
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+                // Açık pembe, kırmızımsı ve soluk gri-pembe filigran piksellerini daha güçlü yakala
+                const isPinkOrRed =
+                    (redDominance > redThreshold && r > 95 && avgGB > 85) ||
+                    (r > 155 && (r - avgGB) > Math.max(5, redThreshold * 0.35) && minC > 110) ||
+                    (r > 130 && (r - minC) > Math.max(8, redThreshold * 0.55) && lum > 140);
+
+                // Beyaz zemin üzerindeki çok silik gri filigran izlerini de temizle
+                const isFaintGrayWatermark = (lum > 218 && Math.abs(r - g) < 12 && Math.abs(g - b) < 12);
+
+                if (isPinkOrRed || isFaintGrayWatermark) {
+                    data[i] = 255;
+                    data[i + 1] = 255;
+                    data[i + 2] = 255;
+                } else {
+                    const norm = lum / 255;
+                    const adj = Math.max(0, Math.min(255, Math.round(Math.pow(norm, gamma) * 255)));
+                    data[i] = adj;
+                    data[i + 1] = adj;
+                    data[i + 2] = adj;
+                }
+            }
+            dstCtx.putImageData(imgData, 0, 0);
+
+            if (!state.answerPages.includes(pageNum)) {
+                eraseOriginalHeaderAndFooterArtifacts(dstCtx, pageNum, width, height);
+            }
+
+            if (state.smartMaskEnabled && state.selectedCourseCodes.size > 0 && !state.answerPages.includes(pageNum)) {
+                applySmartSubjectMask(dstCtx, pageNum, width, height, renderScale);
+            }
+
+            if (!state.answerPages.includes(pageNum)) {
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = width;
+                tempCanvas.height = height;
+                tempCanvas.getContext('2d').drawImage(dstCanvas, 0, 0);
+
+                dstCtx.fillStyle = '#ffffff';
+                dstCtx.fillRect(0, 0, width, height);
+
+                const cropTop = 48 * renderScale;
+                const cropBottom = 50 * renderScale;
+                const bodyH = Math.max(10, height - cropTop - cropBottom);
+                const destTop = 48 * renderScale;
+
+                dstCtx.drawImage(
+                    tempCanvas,
+                    0, cropTop, width, bodyH,
+                    0, destTop, width, bodyH
+                );
+
+                dstCtx.fillStyle = '#ffffff';
+                dstCtx.fillRect(0, height - 42 * renderScale, width, 42 * renderScale);
+
+                drawDormitoryHeaderBanner(dstCtx, width, renderScale);
+                drawCoursePageFooter(dstCtx, pageNum, width, height, renderScale);
+            }
+
+            // Tek ders seçiliyse kendi son sayfasındaki boşluğa koy; çoklu seçimde tüm formlar ayrı tek sayfada toplanır
+            if (options.drawBlankFormOnPage && state.includeBlankForm && state.selectedCourseCodes.size <= 1) {
+                const endingCourses = options.coursesForPage || getSelectedCoursesEndingOnPage(pageNum);
+                if (endingCourses.length > 0) {
+                    placeOpticFormsOnPageCanvas(dstCtx, width, height, renderScale, endingCourses);
+                } else if (state.selectedCourseCodes.size === 0 && options.isLastPage) {
+                    placeOpticFormsOnPageCanvas(dstCtx, width, height, renderScale, [null]);
+                }
+            }
+        }
+
+        function eraseOriginalHeaderAndFooterArtifacts(ctx, pageNum, canvasW, canvasH) {
+            const pInfo = state.pageTexts[pageNum - 1];
+            if (!pInfo) return;
+
+            const scaleX = canvasW / pInfo.width;
+            const scaleY = canvasH / pInfo.height;
+
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+
+            for (const it of pInfo.items) {
+                const isCentered = it.x > pInfo.width * 0.30 && it.x < pInfo.width * 0.70;
+                if (it.topY < 50 && (/OTURUM/i.test(it.str) || (isCentered && /^[1-3]\.$/.test(it.str)))) {
+                    const rx = Math.max(0, (it.x - 16) * scaleX);
+                    const ry = Math.max(0, (it.topY - 12) * scaleY);
+                    const rw = Math.max(80 * scaleX, (it.str.length * 9 + 32) * scaleX);
+                    const rh = 20 * scaleY;
+                    ctx.fillRect(rx, ry, rw, rh);
+                }
+            }
+
+            for (const it of pInfo.items) {
+                const isBottomZone = it.topY > pInfo.height - 82;
+                if (!isBottomZone) continue;
+
+                const isPageNum = /^\d{1,3}$/.test(it.str) && it.x > pInfo.width * 0.35 && it.x < pInfo.width * 0.65;
+                const isTestEnd = /TEST\s*BİTTİ|CEVAPLARINIZI|KONTROL\s*EDİNİZ/i.test(it.str);
+
+                if (isPageNum || isTestEnd) {
+                    const rx = Math.max(0, (it.x - 36) * scaleX);
+                    const ry = Math.max(0, (it.topY - 18) * scaleY);
+                    const rw = Math.max(90 * scaleX, (it.str.length * 9 + 72) * scaleX);
+                    const rh = 32 * scaleY;
+                    ctx.fillRect(rx, ry, rw, rh);
+                }
+            }
+
+            ctx.fillRect(0, 0, canvasW, 46 * scaleY);
+            ctx.fillRect(0, canvasH - 44 * scaleY, canvasW, 44 * scaleY);
+            ctx.restore();
+        }
+
+        function applySmartSubjectMask(ctx, pageNum, canvasW, canvasH, scale) {
+            const pInfo = state.pageTexts[pageNum - 1];
+            if (!pInfo) return;
+
+            const scaleY = canvasH / pInfo.height;
+            const colBounds = [
+                [0, canvasW * 0.342],
+                [canvasW * 0.342, canvasW * 0.658],
+                [canvasW * 0.658, canvasW]
+            ];
+
+            const selectedOnPage = state.courses.filter(c =>
+                state.selectedCourseCodes.has(c.uniqueId) && c.pages.includes(pageNum)
+            );
+
+            if (selectedOnPage.length === 0) return;
+
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+
+            for (let col = 0; col < 3; col++) {
+                const [colLeft, colRight] = colBounds[col];
+                const colWidth = colRight - colLeft;
+                const keepIntervals = [];
+
+                for (const c of selectedOnPage) {
+                    let fromY = 0;
+                    let toY = canvasH;
+
+                    if (pageNum === c.startPage) {
+                        if (col < c.startCol) continue;
+                        if (col === c.startCol) {
+                            fromY = Math.max(0, (c.startTopY - 18) * scaleY);
+                        }
+                    }
+
+                    if (pageNum === c.endPage) {
+                        if (col > c.endCol) continue;
+                        if (col === c.endCol) {
+                            toY = Math.max(0, (c.endTopY - 18) * scaleY);
+                        }
+                    }
+
+                    if (toY > fromY) {
+                        keepIntervals.push([fromY, toY]);
+                    }
+                }
+
+                if (keepIntervals.length === 0) {
+                    ctx.fillRect(colLeft, 0, colWidth, canvasH);
+                    continue;
+                }
+
+                keepIntervals.sort((a, b) => a[0] - b[0]);
+                const merged = [keepIntervals[0]];
+                for (let i = 1; i < keepIntervals.length; i++) {
+                    const prev = merged[merged.length - 1];
+                    const curr = keepIntervals[i];
+                    if (curr[0] <= prev[1]) {
+                        prev[1] = Math.max(prev[1], curr[1]);
+                    } else {
+                        merged.push(curr);
+                    }
+                }
+
+                let cursorY = 0;
+                for (const [startY, endY] of merged) {
+                    if (startY > cursorY) {
+                        ctx.fillRect(colLeft, cursorY, colWidth, startY - cursorY);
+                    }
+                    cursorY = Math.max(cursorY, endY);
+                }
+                if (cursorY < canvasH) {
+                    ctx.fillRect(colLeft, cursorY, colWidth, canvasH - cursorY);
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function isRectEmptyOnCanvas(ctx, x, y, w, h, canvasW, canvasH) {
+            const rx = Math.max(0, Math.round(x));
+            const ry = Math.max(0, Math.round(y));
+            const rw = Math.min(Math.round(w), canvasW - rx);
+            const rh = Math.min(Math.round(h), canvasH - ry);
+            if (rw < 20 || rh < 20) return false;
+
+            const img = ctx.getImageData(rx, ry, rw, rh).data;
+            let darkPixels = 0;
+            let sampled = 0;
+
+            for (let i = 0; i < img.length; i += 16) {
+                sampled++;
+                if (img[i] < 215 || img[i + 1] < 215 || img[i + 2] < 215) {
+                    darkPixels++;
+                }
+            }
+            return sampled > 0 && (darkPixels / sampled) < 0.008;
+        }
+
+        function findEmptySlotOnCanvas(ctx, canvasW, canvasH, scale, boxW, boxH, excludedRects = []) {
+            const pad = 8 * scale;
+            const topSafe = 54 * scale;
+            const bottomSafe = canvasH - 44 * scale;
+
+            const colCenters = [
+                canvasW * 0.171,
+                canvasW * 0.500,
+                canvasW * 0.829
+            ];
+
+            const overlapsExcluded = (x, y, w, h) => excludedRects.some(r =>
+                x < r.x + r.w + pad && x + w + pad > r.x &&
+                y < r.y + r.h + pad && y + h + pad > r.y
+            );
+
+            const bottomY = bottomSafe - boxH;
+            const midY = topSafe + (bottomSafe - topSafe - boxH) * 0.5;
+            const topY = topSafe + 8 * scale;
+
+            const candidates = [
+                { col: 2, y: bottomY },
+                { col: 0, y: bottomY },
+                { col: 1, y: bottomY },
+                { col: 0, y: midY },
+                { col: 2, y: midY },
+                { col: 0, y: topY },
+                { col: 2, y: topY },
+                { col: 1, y: midY },
+                { col: 1, y: topY }
+            ];
+
+            for (const cand of candidates) {
+                if (cand.y < topSafe || cand.y + boxH > bottomSafe + 2) continue;
+                const x = Math.max(18 * scale, Math.min(canvasW - boxW - 18 * scale, colCenters[cand.col] - boxW / 2));
+
+                if (overlapsExcluded(x, cand.y, boxW, boxH)) continue;
+
+                if (isRectEmptyOnCanvas(ctx, x - 4 * scale, cand.y - 4 * scale, boxW + 8 * scale, boxH + 8 * scale, canvasW, canvasH)) {
+                    return { x, y: cand.y, w: boxW, h: boxH, col: cand.col };
+                }
+            }
+            return null;
+        }
+
+        function placeOpticFormsOnPageCanvas(ctx, canvasW, canvasH, scale, coursesList) {
+            const placedIds = [];
+            const usedRects = [];
+            const opticW = 144 * scale;
+            const opticH = (28 + 20 * 10) * scale;
+
+            for (const course of coursesList) {
+                const slot = findEmptySlotOnCanvas(ctx, canvasW, canvasH, scale, opticW, opticH, usedRects);
+                if (slot) {
+                    drawOpticAnswerFormOnCanvas(ctx, canvasW, canvasH, scale, {
+                        customX: slot.x,
+                        customY: slot.y,
+                        boxW: opticW,
+                        title: getCourseOpticFormTitle(course),
+                        filled: state.fillOpticForm,
+                        answers: course ? (course.answers || []) : []
+                    });
+                    usedRects.push(slot);
+                    if (course) placedIds.push(course.uniqueId);
+                }
+            }
+            return placedIds;
+        }
+
+        function drawOttomanMosqueEmblem(ctx, x, y, size) {
+            ctx.save();
+            ctx.strokeStyle = '#0f172a';
+            ctx.fillStyle = '#0f172a';
+            ctx.lineWidth = Math.max(1, size * 0.07);
+
+            ctx.beginPath();
+            ctx.arc(x + size * 0.5, y + size * 0.62, size * 0.26, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(x + size * 0.5, y + size * 0.36);
+            ctx.lineTo(x + size * 0.5, y + size * 0.16);
+            ctx.stroke();
+
+            ctx.fillRect(x + size * 0.22, y + size * 0.62, size * 0.56, size * 0.28);
+
+            ctx.fillRect(x + size * 0.08, y + size * 0.28, size * 0.08, size * 0.62);
+            ctx.fillRect(x + size * 0.84, y + size * 0.28, size * 0.08, size * 0.62);
+
+            ctx.beginPath();
+            ctx.moveTo(x + size * 0.07, y + size * 0.28);
+            ctx.lineTo(x + size * 0.12, y + size * 0.14);
+            ctx.lineTo(x + size * 0.17, y + size * 0.28);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(x + size * 0.83, y + size * 0.28);
+            ctx.lineTo(x + size * 0.88, y + size * 0.14);
+            ctx.lineTo(x + size * 0.93, y + size * 0.28);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawOpticAnswerFormOnCanvas(ctx, canvasW, canvasH, scale, opts = {}) {
+            const boxW = opts.boxW || (144 * scale);
+            const headerH = opts.headerH || (28 * scale);
+            const rowH = opts.rowH || (20 * scale);
+            const totalH = headerH + rowH * 10;
+
+            const boxX = opts.customX !== undefined ? opts.customX : (canvasW - boxW - 28 * scale);
+            const boxY = opts.customY !== undefined ? opts.customY : (canvasH - totalH - 46 * scale);
+            const titleText = opts.title || 'CEVAP FORMU';
+
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(boxX, boxY, boxW, totalH);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.4 * scale;
+            ctx.strokeRect(boxX, boxY, boxW, totalH);
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(boxX, boxY, boxW, headerH);
+            ctx.strokeRect(boxX, boxY, boxW, headerH);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const maxTextW = boxW - 10 * scale;
+
+            ctx.font = `bold ${Math.round(8.2 * scale)}px Inter, sans-serif`;
+            if (ctx.measureText(titleText).width <= maxTextW) {
+                ctx.fillText(titleText, boxX + boxW / 2, boxY + headerH / 2);
+            } else {
+                const suffix = 'Cevap Formu';
+                let line1 = titleText.replace(/\s*Cevap Formu$/i, '').trim();
+                let line2 = suffix;
+
+                let fontSize = 7.6 * scale;
+                ctx.font = `bold ${Math.round(fontSize)}px Inter, sans-serif`;
+                while (ctx.measureText(line1).width > maxTextW && fontSize > 5.8 * scale) {
+                    fontSize -= 0.4 * scale;
+                    ctx.font = `bold ${Math.round(fontSize)}px Inter, sans-serif`;
+                }
+                if (ctx.measureText(line1).width > maxTextW) {
+                    while (line1.length > 5 && ctx.measureText(line1 + '…').width > maxTextW) {
+                        line1 = line1.slice(0, -1);
+                    }
+                    line1 += '…';
+                }
+
+                ctx.fillText(line1, boxX + boxW / 2, boxY + headerH * 0.34);
+                ctx.font = `bold ${Math.round(7.2 * scale)}px Inter, sans-serif`;
+                ctx.fillText(line2, boxX + boxW / 2, boxY + headerH * 0.72);
+            }
+
+            const numColW = 24 * scale;
+            const optAreaW = boxW - numColW;
+            const optStep = optAreaW / 4;
+            const letters = ['A', 'B', 'C', 'D'];
+            const answerMap = {};
+            if (opts.filled && Array.isArray(opts.answers)) {
+                opts.answers.forEach(a => { answerMap[a.q] = a.ans; });
+            }
+
+            for (let q = 1; q <= 10; q++) {
+                const ry = boxY + headerH + (q - 1) * rowH;
+
+                ctx.fillStyle = q % 2 === 0 ? '#f8fafc' : '#ffffff';
+                ctx.fillRect(boxX, ry, numColW, rowH);
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 0.7 * scale;
+                ctx.strokeRect(boxX, ry, boxW, rowH);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = `bold ${Math.round(8.5 * scale)}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText(String(q), boxX + numColW / 2, ry + rowH / 2);
+
+                const radius = Math.min(6.5 * scale, rowH * 0.34);
+                letters.forEach((ltr, idx) => {
+                    const cx = boxX + numColW + optStep * (idx + 0.5);
+                    const cy = ry + rowH / 2;
+                    const isMarked = opts.filled && answerMap[q] === ltr;
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    if (isMarked) {
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fill();
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineWidth = 0.9 * scale;
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = isMarked ? '#ffffff' : '#0f172a';
+                    ctx.font = `bold ${Math.round(7.5 * scale)}px Inter, sans-serif`;
+                    ctx.fillText(ltr, cx, cy + 0.3 * scale);
+                });
+            }
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.4 * scale;
+            ctx.strokeRect(boxX, boxY, boxW, totalH);
+            ctx.restore();
+
+            return { w: boxW, h: totalH };
+        }
+
+        function formatStudentName(raw) {
+            const cleaned = (raw || '').trim().replace(/^\(|\)$/g, '').replace(/\s+/g, ' ').trim();
+            if (!cleaned) return '';
+            const parts = cleaned.split(' ');
+            if (parts.length === 1) {
+                return parts[0].charAt(0).toLocaleUpperCase('tr-TR') + parts[0].slice(1).toLocaleLowerCase('tr-TR');
+            }
+            const firstNames = parts.slice(0, -1).map(w =>
+                w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1).toLocaleLowerCase('tr-TR')
+            );
+            const surname = parts[parts.length - 1].toLocaleUpperCase('tr-TR');
+            return [...firstNames, surname].join(' ');
+        }
+
+        function drawDormitoryHeaderBanner(ctx, canvasW, scale) {
+            const dormText = (state.dormitoryName || '').trim().toLocaleUpperCase('tr-TR');
+            const studentFormatted = formatStudentName(state.studentName);
+            const bannerH = 22 * scale;
+            const marginX = 28 * scale;
+            const topY = 18 * scale;
+
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(marginX, topY, canvasW - marginX * 2, bannerH);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.15 * scale;
+            ctx.strokeRect(marginX, topY, canvasW - marginX * 2, bannerH);
+
+            const iconSize = 15 * scale;
+            drawOttomanMosqueEmblem(ctx, marginX + 6 * scale, topY + (bannerH - iconSize) / 2, iconSize);
+
+            const rightText = 'Selçuklu Akademi • AÖL Sınav Atölyesi';
+            ctx.fillStyle = '#1e293b';
+            ctx.font = `600 ${Math.round(8.6 * scale)}px Inter, sans-serif`;
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'right';
+            const rightWidth = ctx.measureText(rightText).width;
+            ctx.fillText(rightText, canvasW - marginX - 8 * scale, topY + bannerH / 2);
+
+            let leftLabel = dormText || 'AÖL SINAV ÇALIŞMA KAĞIDI';
+            if (studentFormatted) {
+                leftLabel = dormText ? `${dormText} (${studentFormatted})` : studentFormatted;
+            }
+
+            const leftX = marginX + 8 * scale + iconSize + 4 * scale;
+            const maxLeftW = (canvasW - marginX * 2) - (iconSize + 24 * scale) - rightWidth - 10 * scale;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'left';
+            let fontSize = 9.5 * scale;
+            ctx.font = `bold ${Math.round(fontSize)}px Inter, sans-serif`;
+            while (ctx.measureText(leftLabel).width > maxLeftW && fontSize > 6.5 * scale) {
+                fontSize -= 0.4 * scale;
+                ctx.font = `bold ${Math.round(fontSize)}px Inter, sans-serif`;
+            }
+            ctx.fillText(leftLabel, leftX, topY + bannerH / 2);
+            ctx.restore();
+        }
+
+        function formatCourseFooterLabel(course) {
+            if (!course) return '';
+            let clean = course.name
+                .replace(/\(\d{3}\)/g, '')
+                .replace(/\s*[\-\–—]\s*/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            return clean
+                .split(' ')
+                .map(w => w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1).toLocaleLowerCase('tr-TR'))
+                .join(' ');
+        }
+
+        function drawCoursePageFooter(ctx, pageNum, canvasW, canvasH, scale) {
+            const selectedCourses = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+            const matchingOnPage = selectedCourses.filter(c => c.pages.includes(pageNum));
+
+            let footerText = '';
+            if (matchingOnPage.length === 1) {
+                const c = matchingOnPage[0];
+                const idx = c.pages.indexOf(pageNum) + 1;
+                const total = c.pages.length;
+                footerText = `${formatCourseFooterLabel(c)} - Sayfa ${idx}/${total}`;
+            } else if (matchingOnPage.length > 1) {
+                const names = matchingOnPage.map(c => formatCourseFooterLabel(c)).join(' & ');
+                const idx = state.selectedPages.indexOf(pageNum) + 1;
+                const total = state.selectedPages.length;
+                footerText = `${names} - Sayfa ${idx}/${total}`;
+            } else if (state.selectedPages.includes(pageNum)) {
+                const idx = state.selectedPages.indexOf(pageNum) + 1;
+                const total = state.selectedPages.length;
+                footerText = `Sayfa ${idx}/${total}`;
+            } else {
+                return;
+            }
+
+            const marginX = 28 * scale;
+            const footerY = canvasH - (20 * scale);
+            const lineY = canvasH - (32 * scale);
+            const pageMeta = state.pageMap[pageNum - 1];
+            const leftTermText = (pageMeta && pageMeta.examTermLabel) ? pageMeta.examTermLabel : '';
+
+            ctx.save();
+            // İnce ve şık alt bilgi ayırıcı çizgisi
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 0.8 * scale;
+            ctx.beginPath();
+            ctx.moveTo(marginX, lineY);
+            ctx.lineTo(canvasW - marginX, lineY);
+            ctx.stroke();
+
+            ctx.textBaseline = 'middle';
+
+            // Sol taraf: Sınav dönemi (Kapak sayfasından otomatik alınır)
+            if (leftTermText) {
+                ctx.fillStyle = '#334155';
+                ctx.font = `600 ${Math.round(8.5 * scale)}px Inter, sans-serif`;
+                ctx.textAlign = 'left';
+                ctx.fillText(leftTermText, marginX, footerY);
+            }
+
+            // Sağ taraf: Ders adı ve sayfa numarası
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `bold ${Math.round(9.2 * scale)}px Inter, sans-serif`;
+            ctx.textAlign = 'right';
+            ctx.fillText(footerText, canvasW - marginX, footerY);
+            ctx.restore();
+        }
+
+        function extractExamTermFromCover(rawText) {
+            const txt = (rawText || '').replace(/\s+/g, ' ');
+            const mFull = txt.match(/(\d{4})\s*[\-–—]\s*(\d{4})\s*(?:EĞİTİM\s*[\-–—]?\s*)?ÖĞRETİM\s*YILI\s*(\d+)\.\s*DÖNEM\s*SINAVI/i);
+            if (mFull) {
+                return `${mFull[1]}-${mFull[2]} Öğretim Yılı ${mFull[3]}. Dönem Sınavı`;
+            }
+            const mEk = txt.match(/(\d{4})\s*[\-–—]\s*(\d{4})\s*(?:EĞİTİM\s*[\-–—]?\s*)?ÖĞRETİM\s*YILI\s*EK\s*SINAV/i);
+            if (mEk) {
+                return `${mEk[1]}-${mEk[2]} Öğretim Yılı Ek Sınavı`;
+            }
+            const mYear = txt.match(/(\d{4})\s*[\-–—]\s*(\d{4})\s*(?:EĞİTİM\s*[\-–—]?\s*)?ÖĞRETİM\s*YILI/i);
+            const mDonem = txt.match(/(\d+)\.\s*DÖNEM\s*SINAVI/i);
+            if (mYear && mDonem) {
+                return `${mYear[1]}-${mYear[2]} Öğretim Yılı ${mDonem[1]}. Dönem Sınavı`;
+            }
+            if (mYear) {
+                return `${mYear[1]}-${mYear[2]} Öğretim Yılı Sınavı`;
+            }
+            return '';
+        }
+
+        function getPdfPage(globalPageNum) {
+            const entry = state.pageMap[globalPageNum - 1];
+            if (!entry) return null;
+            return entry.pdfDoc.getPage(entry.localPageNum);
+        }
+
+        function formatPdfShortLabel(fileName, docIndex) {
+            const clean = fileName.replace(/\.pdf$/i, '');
+            const otMatch = clean.match(/([1-3])\s*[\._\- ]*OTURUM/i);
+            if (otMatch) {
+                return `${otMatch[1]}. Oturum`;
+            }
+            if (clean.length > 18) return `PDF ${docIndex + 1}`;
+            return clean;
+        }
+
+        async function handleFilesUpload(fileList, appendMode = false) {
+            const files = Array.from(fileList || []).filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+            if (files.length === 0) {
+                showToast('Lütfen en az bir geçerli PDF dosyası seçin.', 'error');
+                return;
+            }
+
+            // Dosya adlarına göre doğal sıralama (1. oturum, 2. oturum, 3. oturum sırasıyla gelsin)
+            files.sort((a, b) => a.name.localeCompare(b.name, 'tr', { numeric: true }));
+
+            if (!appendMode) {
+                state.pdfDocs = [];
+                state.pageMap = [];
+                state.totalPages = 0;
+                state.pageTexts = [];
+                state.courses = [];
+                state.answerPages = [];
+                state.selectedCourseCodes.clear();
+                state.selectedPages = [];
+                state.fileName = files.length === 1
+                    ? files[0].name.replace(/\.pdf$/i, '')
+                    : `${files.length}_Kitapcik`;
+                el.dropZone.classList.add('hidden');
+                el.analyzingBox.classList.remove('hidden');
+            } else {
+                showToast(`${files.length} yeni PDF kitapçığı analiz ediliyor...`, 'info');
+            }
+
+            try {
+                let newlyAddedCourses = 0;
+                let newlyAddedAnswerPages = 0;
+
+                for (let fIdx = 0; fIdx < files.length; fIdx++) {
+                    const file = files[fIdx];
+                    const docIndex = state.pdfDocs.length;
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    const numPages = pdfDoc.numPages;
+                    const globalStartPage = state.totalPages + 1;
+                    const shortLabel = formatPdfShortLabel(file.name, docIndex);
+
+                    const docEntry = {
+                        docIndex,
+                        fileName: file.name.replace(/\.pdf$/i, ''),
+                        shortLabel,
+                        examTermLabel: '',
+                        pdfDoc,
+                        numPages,
+                        globalStartPage,
+                        globalEndPage: globalStartPage + numPages - 1
+                    };
+                    state.pdfDocs.push(docEntry);
+
+                    for (let lp = 1; lp <= numPages; lp++) {
+                        const globalP = globalStartPage + lp - 1;
+                        const overallPct = Math.round((((fIdx + lp / numPages) / files.length)) * 100);
+                        if (!appendMode) {
+                            el.analyzingProgress.style.width = `${overallPct}%`;
+                            el.analyzingStatus.textContent = `Dosya ${fIdx + 1}/${files.length} (${file.name}) • Sayfa ${lp}/${numPages} taranıyor...`;
+                        }
+
+                        const pageMapEntry = {
+                            docIndex,
+                            localPageNum: lp,
+                            pdfDoc,
+                            fileName: docEntry.fileName,
+                            shortLabel,
+                            examTermLabel: ''
+                        };
+                        state.pageMap.push(pageMapEntry);
+
+                        const page = await pdfDoc.getPage(lp);
+                        const viewport = page.getViewport({ scale: 1.0 });
+                        const textContent = await page.getTextContent();
+
+                        const items = textContent.items.map(it => ({
+                            str: (it.str || '').trim(),
+                            x: it.transform[4],
+                            width: it.width || 0,
+                            topY: viewport.height - it.transform[5]
+                        })).filter(it => it.str.length > 0);
+
+                        const rawText = items.map(it => it.str).join(' ');
+                        if (lp === 1) {
+                            docEntry.examTermLabel = extractExamTermFromCover(rawText);
+                        }
+                        pageMapEntry.examTermLabel = docEntry.examTermLabel;
+                        state.pageTexts.push({
+                            pageNum: globalP,
+                            localPageNum: lp,
+                            docIndex,
+                            width: viewport.width,
+                            height: viewport.height,
+                            items,
+                            rawText
+                        });
+                    }
+
+                    state.totalPages += numPages;
+                    const res = analyzeSingleBooklet(docEntry);
+                    newlyAddedCourses += res.courseCount;
+                    newlyAddedAnswerPages += res.answerPageCount;
+                }
+
+                if (!appendMode) {
+                    el.analyzingBox.classList.add('hidden');
+                    el.uploadSection.classList.add('hidden');
+                    el.workspaceSection.classList.remove('hidden');
+                    el.btnReset.classList.remove('hidden');
+                    el.btnAddMorePdf.classList.remove('hidden');
+
+                    const s2 = document.getElementById('step-2-badge');
+                    s2.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200';
+                    s2.querySelector('span').className = 'w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center';
+                }
+
+                renderCourseList(el.courseSearch.value);
+                renderSelectedCoursesSummary();
+                renderBlankFormPreview();
+
+                if (!appendMode && state.courses.length > 0) {
+                    const bioCourse = state.courses.find(c => /BİYOLOJİ\s*[\-–—]?\s*1\b/i.test(c.name)) || state.courses[0];
+                    toggleCourseSelection(bioCourse.uniqueId);
+                }
+
+                if (state.courses.length > 0) {
+                    showToast(`${state.pdfDocs.length} PDF yüklendi • Toplam ${state.courses.length} ders ve ${state.answerPages.length} cevap anahtarı sayfası bulundu.`, 'success');
+                } else {
+                    showToast('Ders kodu otomatik tespit edilemedi, manuel sayfa seçebilirsiniz.', 'warning');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('PDF okunurken hata oluştu: ' + err.message, 'error');
+                if (!appendMode) {
+                    el.analyzingBox.classList.add('hidden');
+                    el.dropZone.classList.remove('hidden');
+                }
+            } finally {
+                el.fileInput.value = '';
+            }
+        }
+
+        function analyzeSingleBooklet(docEntry) {
+            const detectedEntries = [];
+            const docAnswerPages = [];
+
+            const getCol = (x, W) => {
+                if (x < W * 0.342) return 0;
+                if (x < W * 0.658) return 1;
+                return 2;
+            };
+
+            const mergeRowTokens = (items, W, maxGap = 18) => {
+                const mergedAll = [];
+                for (let col = 0; col < 3; col++) {
+                    const colItems = items
+                        .filter(it => getCol(it.x, W) === col)
+                        .sort((a, b) => a.topY - b.topY);
+
+                    const rows = [];
+                    for (const it of colItems) {
+                        if (rows.length > 0 && Math.abs(rows[rows.length - 1][0].topY - it.topY) <= 4.5) {
+                            rows[rows.length - 1].push(it);
+                        } else {
+                            rows.push([it]);
+                        }
+                    }
+
+                    for (const row of rows) {
+                        row.sort((a, b) => a.x - b.x);
+                        for (const it of row) {
+                            const estW = it.width > 0 ? it.width : Math.max(4, it.str.length * 5.2);
+                            const prev = mergedAll[mergedAll.length - 1];
+                            const sameRow = prev && prev.col === col && Math.abs(prev.topY - it.topY) <= 4.5;
+                            const gap = sameRow ? (it.x - prev.endX) : Infinity;
+
+                            if (sameRow && gap >= -6 && gap < maxGap) {
+                                const needsSpace = gap > 2.5 && !/^\($/.test(prev.str) && !/^\)$/.test(it.str);
+                                prev.str = (prev.str + (needsSpace ? ' ' : '') + it.str).trim();
+                                prev.endX = Math.max(prev.endX, it.x + estW);
+                            } else {
+                                mergedAll.push({
+                                    str: it.str,
+                                    x: it.x,
+                                    endX: it.x + estW,
+                                    topY: it.topY,
+                                    col
+                                });
+                            }
+                        }
+                    }
+                }
+                return mergedAll;
+            };
+
+            for (let gp = docEntry.globalStartPage; gp <= docEntry.globalEndPage; gp++) {
+                const pInfo = state.pageTexts[gp - 1];
+                if (pInfo && /CEVAP\s+ANAHTARI/i.test(pInfo.rawText)) {
+                    docAnswerPages.push(gp);
+                    state.answerPages.push(gp);
+                }
+            }
+
+            const firstAnswerGlobal = docAnswerPages.length > 0 ? Math.min(...docAnswerPages) : (docEntry.globalEndPage + 1);
+            const firstQuestionGlobal = Math.min(docEntry.globalEndPage, docEntry.globalStartPage + 2);
+            const lastQuestionGlobal = Math.max(firstQuestionGlobal, firstAnswerGlobal - 2);
+
+            for (let gp = firstQuestionGlobal; gp <= lastQuestionGlobal; gp++) {
+                const pInfo = state.pageTexts[gp - 1];
+                if (!pInfo) continue;
+
+                const W = pInfo.width;
+                const H = pInfo.height;
+                const mergedItems = mergeRowTokens(pInfo.items, W, 18);
+
+                const codeItems = mergedItems.filter(it =>
+                    /(?:^|\s)[\(\[\{]\s*\d{3}\s*[\)\]\}]/.test(it.str) &&
+                    !/^\d+\.\s/.test(it.str)
+                );
+
+                codeItems.sort((a, b) => {
+                    if (a.col !== b.col) return a.col - b.col;
+                    return a.topY - b.topY;
+                });
+
+                for (const cItem of codeItems) {
+                    const col = cItem.col;
+                    const boxItems = mergedItems.filter(it =>
+                        it.col === col &&
+                        it.topY >= cItem.topY - 3 && it.topY <= cItem.topY + 38 &&
+                        !/^[1-3]\.\s*OTURUM$/i.test(it.str)
+                    ).sort((a, b) => {
+                        if (Math.abs(a.topY - b.topY) > 5) return a.topY - b.topY;
+                        return a.x - b.x;
+                    });
+
+                    const titleTokens = [];
+                    let started = false;
+
+                    for (const bit of boxItems) {
+                        if (!started) {
+                            if (bit === cItem || /\(\s*\d{3}\s*\)/.test(bit.str)) {
+                                started = true;
+                                titleTokens.push(bit.str);
+                            }
+                            continue;
+                        }
+                        if (/^1[\.\-\s]/.test(bit.str)) break;
+                        if (/[a-zçğıöşü]{3,}/.test(bit.str)) break;
+                        titleTokens.push(bit.str);
+                    }
+
+                    const combinedHeader = titleTokens.join(' ').replace(/\s+/g, ' ').trim();
+                    const headerMatch = combinedHeader.match(/[\(\[\{]\s*(\d{3})\s*[\)\]\}]\s*(.+)$/);
+
+                    if (headerMatch) {
+                        const code = headerMatch[1];
+                        let rawName = headerMatch[2].trim();
+                        rawName = rawName.replace(/\s+1\s*[\-–]\s*\d+\.\s*sorularda.*$/i, '').trim();
+
+                        if (rawName.length >= 3 && /[A-ZÇĞİÖŞÜ]{3,}/.test(rawName)) {
+                            const fullTitle = `(${code}) ${rawName}`;
+                            const uniqueId = `d${docEntry.docIndex}_${code}_${rawName.replace(/\s+/g, '_')}`;
+
+                            const alreadyExists = detectedEntries.some(e =>
+                                e.uniqueId === uniqueId ||
+                                (e.code === code && e.startPage === gp && e.startCol === col && Math.abs(e.startTopY - cItem.topY) < 30)
+                            );
+
+                            if (!alreadyExists) {
+                                detectedEntries.push({
+                                    uniqueId,
+                                    docIndex: docEntry.docIndex,
+                                    sourceLabel: docEntry.shortLabel,
+                                    code,
+                                    name: rawName,
+                                    fullTitle,
+                                    startPage: gp,
+                                    startCol: col,
+                                    startTopY: cItem.topY,
+                                    endPage: gp,
+                                    endCol: 2,
+                                    endTopY: H,
+                                    pages: [gp],
+                                    answers: []
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+
+            detectedEntries.sort((a, b) => {
+                if (a.startPage !== b.startPage) return a.startPage - b.startPage;
+                if (a.startCol !== b.startCol) return a.startCol - b.startCol;
+                return a.startTopY - b.startTopY;
+            });
+
+            for (let i = 0; i < detectedEntries.length; i++) {
+                const curr = detectedEntries[i];
+                const next = detectedEntries[i + 1];
+
+                if (next) {
+                    if (next.startCol === 0 && next.startTopY < 95) {
+                        curr.endPage = Math.max(curr.startPage, next.startPage - 1);
+                        curr.endCol = 2;
+                        curr.endTopY = state.pageTexts[curr.endPage - 1]?.height || 842;
+                    } else {
+                        curr.endPage = next.startPage;
+                        curr.endCol = next.startCol;
+                        curr.endTopY = next.startTopY;
+                    }
+                } else {
+                    curr.endPage = Math.min(lastQuestionGlobal, curr.startPage + 1);
+                    curr.endCol = 2;
+                    curr.endTopY = state.pageTexts[curr.endPage - 1]?.height || 842;
+                }
+
+                const pageSet = [];
+                for (let pg = curr.startPage; pg <= curr.endPage; pg++) {
+                    pageSet.push(pg);
+                }
+                curr.pages = pageSet;
+            }
+
+            extractAnswersForCourses(detectedEntries, docAnswerPages);
+            state.courses.push(...detectedEntries);
+
+            return { courseCount: detectedEntries.length, answerPageCount: docAnswerPages.length };
+        }
+
+        function extractAnswersForCourses(courses, answerPagesList) {
+            if (!answerPagesList || answerPagesList.length === 0) return;
+
+            const codeCounts = {};
+            for (const c of courses) {
+                codeCounts[c.code] = (codeCounts[c.code] || 0) + 1;
+            }
+
+            for (const c of courses) {
+                const isSharedCode = (codeCounts[c.code] || 0) > 1;
+                const firstWord = (c.name.split(/\s+/).find(w => w.length >= 4) || '').toLocaleUpperCase('tr-TR');
+
+                for (const ap of answerPagesList) {
+                    const pInfo = state.pageTexts[ap - 1];
+                    if (!pInfo) continue;
+
+                    const codeCandidates = pInfo.items.filter(it => it.str.includes(`(${c.code})`));
+                    if (codeCandidates.length === 0) continue;
+
+                    let matchedItem = null;
+                    if ((isSharedCode || codeCandidates.length > 1) && firstWord) {
+                        matchedItem = codeCandidates.find(ci => {
+                            const headerText = pInfo.items
+                                .filter(it => Math.abs(it.x - ci.x) < 110 && it.topY >= ci.topY - 5 && it.topY <= ci.topY + 28)
+                                .map(it => it.str)
+                                .join(' ')
+                                .toLocaleUpperCase('tr-TR');
+                            return headerText.includes(firstWord);
+                        }) || null;
+                    } else {
+                        matchedItem = codeCandidates[0];
+                    }
+
+                    if (!matchedItem) continue;
+
+                    const nearby = pInfo.items.filter(it =>
+                        Math.abs(it.x - matchedItem.x) < 110 &&
+                        it.topY > matchedItem.topY &&
+                        it.topY < matchedItem.topY + 230
+                    ).sort((a, b) => a.topY - b.topY);
+
+                    const textBlock = nearby.map(it => it.str).join(' ');
+                    const found = [];
+                    for (let q = 1; q <= 10; q++) {
+                        const re = new RegExp(`\\b${q}\\s*[\\.\\)]?\\s*([A-D])\\b`);
+                        const m = textBlock.match(re);
+                        if (m) found.push({ q, ans: m[1] });
+                    }
+
+                    if (found.length >= 5) {
+                        c.answers = found;
+                        break;
+                    }
+                }
+            }
+        }
+
+        function renderSelectedCoursesSummary() {
+            const selected = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+            const studentFormatted = formatStudentName(state.studentName);
+
+            el.selectedSummaryTitle.textContent = studentFormatted
+                ? `${studentFormatted} — Seçili Dersler`
+                : 'Seçili Dersler (Teyit Listesi)';
+            el.selectedSummaryCount.textContent = `${selected.length} Ders`;
+            el.selectedSummaryList.innerHTML = '';
+
+            if (selected.length === 0) {
+                el.selectedSummaryList.innerHTML = `<div class="text-slate-400 text-center py-3">Henüz ders seçilmedi.</div>`;
+                el.selectedSummaryFooter.classList.add('hidden');
+                return;
+            }
+
+            selected.forEach((c, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/60 border border-emerald-200/80 text-slate-800';
+                const sourceBadge = state.pdfDocs.length > 1
+                    ? `<span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-white text-slate-500 border border-slate-200">${c.sourceLabel}</span>`
+                    : '';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="font-semibold truncate" title="${c.fullTitle}">${c.fullTitle}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${sourceBadge}
+                        <button type="button" class="w-5 h-5 rounded-md bg-white hover:bg-rose-100 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 flex items-center justify-center font-bold text-xs transition" title="Listeden çıkar">×</button>
+                    </div>
+                `;
+                row.querySelector('button').onclick = () => toggleCourseSelection(c.uniqueId);
+                el.selectedSummaryList.appendChild(row);
+            });
+
+            el.selectedSummaryFooter.classList.remove('hidden');
+            el.selectedSummaryPagesInfo.textContent = `Toplam ${state.selectedPages.length} soru sayfası`;
+        }
+
+        function renderCourseList(filterText = '') {
+            const q = filterText.trim().toLocaleLowerCase('tr-TR');
+            const filtered = state.courses.filter(c => {
+                const matchesSearch = c.fullTitle.toLocaleLowerCase('tr-TR').includes(q);
+                const matchesSelected = !state.showSelectedOnly || state.selectedCourseCodes.has(c.uniqueId);
+                return matchesSearch && matchesSelected;
+            });
+            el.courseCountBadge.textContent = `${state.courses.length} Ders (${state.selectedCourseCodes.size} Seçili)`;
+            el.courseList.innerHTML = '';
+
+            if (filtered.length === 0) {
+                el.courseList.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Eşleşen ders bulunamadı.</div>`;
+                return;
+            }
+
+            for (const c of filtered) {
+                const isSelected = state.selectedCourseCodes.has(c.uniqueId);
+                const pageRange = c.pages.length > 1 ? `S. ${c.pages[0]}-${c.pages[c.pages.length - 1]}` : `S. ${c.pages[0]}`;
+
+                const row = document.createElement('label');
+                row.className = `w-full text-left px-3 py-2 rounded-xl border text-xs transition flex items-center justify-between gap-2.5 cursor-pointer select-none ${
+                    isSelected
+                        ? 'bg-blue-50 text-blue-900 border-blue-400 font-semibold shadow-2xs'
+                        : 'bg-slate-50 hover:bg-blue-50/40 text-slate-700 border-slate-200'
+                }`;
+
+                const sourceTag = state.pdfDocs.length > 1
+                    ? `<span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 font-medium">${c.sourceLabel}</span>`
+                    : '';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <input type="checkbox" ${isSelected ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded border-slate-300 shrink-0 cursor-pointer">
+                        <span class="truncate">${c.fullTitle}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        ${sourceTag}
+                        <span class="text-[10px] px-2 py-0.5 rounded-full ${isSelected ? 'bg-blue-600 text-white font-semibold' : 'bg-white text-slate-500 border border-slate-200'}">${pageRange}</span>
+                    </div>
+                `;
+                const cb = row.querySelector('input[type="checkbox"]');
+                cb.onchange = () => toggleCourseSelection(c.uniqueId);
+                el.courseList.appendChild(row);
+            }
+        }
+
+        function toggleCourseSelection(uniqueId) {
+            if (state.selectedCourseCodes.has(uniqueId)) {
+                state.selectedCourseCodes.delete(uniqueId);
+            } else {
+                state.selectedCourseCodes.add(uniqueId);
+            }
+            syncSelectedPagesFromCourses();
+            renderCourseList(el.courseSearch.value);
+            renderSelectedCoursesSummary();
+            renderBlankFormPreview();
+            updateSmartAnswerPreview();
+        }
+
+        function syncSelectedPagesFromCourses() {
+            const pageSet = new Set();
+            for (const c of state.courses) {
+                if (state.selectedCourseCodes.has(c.uniqueId)) {
+                    c.pages.forEach(p => pageSet.add(p));
+                }
+            }
+            state.selectedPages = Array.from(pageSet).sort((a, b) => a - b);
+            renderSelectedPagesBar();
+
+            if (state.selectedPages.length > 0) {
+                loadPreviewPage(state.selectedPages[0]);
+            } else {
+                state.currentPreviewPage = null;
+                el.canvasWrapper.classList.add('hidden');
+                el.previewPlaceholder.classList.remove('hidden');
+                el.previewPageLabel.textContent = 'Sayfa Önizleme: -';
+            }
+        }
+
+        function renderSelectedPagesBar() {
+            if (el.selectedSummaryPagesInfo) {
+                el.selectedSummaryPagesInfo.textContent = `Toplam ${state.selectedPages.length} soru sayfası`;
+            }
+            el.selectedPagesBar.innerHTML = '';
+            if (state.selectedPages.length === 0) {
+                el.selectedPagesBar.innerHTML = `<span class="text-xs text-slate-400 self-center px-2">Henüz ders veya sayfa seçilmedi...</span>`;
+                return;
+            }
+
+            state.selectedPages.forEach(p => {
+                const active = p === state.currentPreviewPage;
+                const chip = document.createElement('div');
+                chip.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border transition ${
+                    active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-400'
+                }`;
+                chip.innerHTML = `
+                    <span>Sayfa ${p}</span>
+                    <button type="button" class="hover:text-rose-400 font-bold ml-0.5" title="Sayfayı Çıkar">×</button>
+                `;
+                chip.querySelector('span').onclick = () => loadPreviewPage(p);
+                chip.querySelector('button').onclick = (e) => {
+                    e.stopPropagation();
+                    state.selectedPages = state.selectedPages.filter(x => x !== p);
+                    renderSelectedPagesBar();
+                    if (state.currentPreviewPage === p && state.selectedPages.length > 0) {
+                        loadPreviewPage(state.selectedPages[0]);
+                    }
+                };
+                el.selectedPagesBar.appendChild(chip);
+            });
+        }
+
+        async function loadPreviewPage(pageNum) {
+            if (state.pdfDocs.length === 0 || !pageNum) return;
+            state.currentPreviewPage = pageNum;
+            renderSelectedPagesBar();
+
+            el.previewPlaceholder.classList.add('hidden');
+            el.canvasWrapper.classList.remove('hidden');
+            el.previewPageLabel.textContent = `Sayfa Önizleme: ${pageNum} / ${state.totalPages}`;
+
+            const page = await getPdfPage(pageNum);
+            const scale = 1.5;
+            const viewport = page.getViewport({ scale });
+
+            el.canvasOriginal.width = viewport.width;
+            el.canvasOriginal.height = viewport.height;
+            const origCtx = el.canvasOriginal.getContext('2d');
+            await page.render({ canvasContext: origCtx, viewport }).promise;
+
+            const isLast = state.selectedPages.length > 0 && pageNum === state.selectedPages[state.selectedPages.length - 1];
+            processPageCanvas(el.canvasOriginal, el.canvasClean, pageNum, scale, state.redThreshold, state.contrast, {
+                drawBlankFormOnPage: true,
+                isLastPage: isLast
+            });
+
+            updatePreviewModeUI();
+            applyZoom();
+        }
+
+        function updatePreviewModeUI() {
+            const btnClean = document.getElementById('mode-clean');
+            const btnSplit = document.getElementById('mode-split');
+            const btnOrig = document.getElementById('mode-original');
+
+            [btnClean, btnSplit, btnOrig].forEach(b => {
+                b.className = 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+            });
+
+            if (state.previewMode === 'clean') {
+                btnClean.className = 'px-3 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+                el.compareOverlay.classList.add('hidden');
+                el.compareLine.classList.add('hidden');
+                el.compareHandle.classList.add('hidden');
+            } else if (state.previewMode === 'split') {
+                btnSplit.className = 'px-3 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+                el.compareOverlay.classList.remove('hidden');
+                el.compareLine.classList.remove('hidden');
+                el.compareHandle.classList.remove('hidden');
+                el.compareOverlay.style.clipPath = 'inset(0 50% 0 0)';
+                el.compareLine.style.left = '50%';
+                el.compareHandle.style.left = '50%';
+            } else {
+                btnOrig.className = 'px-3 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+                el.compareOverlay.classList.remove('hidden');
+                el.compareLine.classList.add('hidden');
+                el.compareHandle.classList.add('hidden');
+                el.compareOverlay.style.clipPath = 'inset(0 0% 0 0)';
+            }
+        }
+
+        function applyZoom() {
+            el.canvasWrapper.style.transform = `scale(${state.zoom})`;
+            document.getElementById('zoom-level').textContent = `${Math.round(state.zoom * 100)}%`;
+        }
+
+        function renderBlankFormPreview() {
+            const container = el.blankFormHtmlPreview;
+            if (!container) return;
+
+            const selected = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+            const listToRender = selected.length > 0 ? selected : [null];
+
+            container.innerHTML = listToRender.map(course => {
+                const title = getCourseOpticFormTitle(course);
+                const ansMap = {};
+                if (state.fillOpticForm && course && Array.isArray(course.answers)) {
+                    course.answers.forEach(a => { ansMap[a.q] = a.ans; });
+                }
+
+                let rowsHtml = '';
+                for (let q = 1; q <= 10; q++) {
+                    const bg = q % 2 === 0 ? 'bg-slate-50' : 'bg-white';
+                    rowsHtml += `<div class="flex items-center border-b border-slate-300 last:border-b-0 ${bg} px-1.5 py-0.5">
+                        <span class="w-5 text-[10px] font-bold text-black text-center">${q}</span>
+                        <div class="flex-1 flex justify-around items-center">
+                            ${['A', 'B', 'C', 'D'].map(ltr => {
+                                const marked = state.fillOpticForm && ansMap[q] === ltr;
+                                return `<span class="w-4 h-4 rounded-full border border-black flex items-center justify-center text-[9px] font-bold ${
+                                    marked ? 'bg-black text-white' : 'bg-white text-black'
+                                }">${ltr}</span>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+                }
+
+                return `<div class="w-44 border-2 border-black bg-white shadow-xs">
+                    <div class="bg-slate-100 border-b-2 border-black text-center font-bold text-[10px] leading-tight px-1 py-1 text-black">${title}</div>
+                    ${rowsHtml}
+                </div>`;
+            }).join('');
+        }
+
+        function updateSmartAnswerPreview() {
+            const includeAnswers = document.getElementById('include-answers').checked;
+            const selected = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+
+            if ((!includeAnswers && !state.includeBlankForm) || selected.length === 0) {
+                el.smartAnswerBox.classList.add('hidden');
+                return;
+            }
+
+            el.smartAnswerBox.classList.remove('hidden');
+            el.blankFormPreviewCol.classList.toggle('hidden', !state.includeBlankForm);
+            el.answersListCol.classList.toggle('hidden', !includeAnswers);
+
+            el.smartAnswerCards.innerHTML = '';
+            for (const c of selected) {
+                const card = document.createElement('div');
+                card.className = 'bg-white border border-slate-200 rounded-xl p-3 shadow-2xs';
+                if (c.answers && c.answers.length > 0) {
+                    const gridHtml = c.answers.map(a => `
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-center">
+                            <div class="text-[10px] text-slate-500">${a.q}. Soru</div>
+                            <div class="text-sm font-bold text-blue-700">${a.ans}</div>
+                        </div>
+                    `).join('');
+                    card.innerHTML = `
+                        <div class="text-xs font-bold text-slate-800 mb-2">${c.fullTitle}</div>
+                        <div class="grid grid-cols-5 gap-1.5">${gridHtml}</div>
+                    `;
+                } else {
+                    card.innerHTML = `<div class="text-xs text-slate-500">${c.fullTitle} için otomatik cevap bulunamadı.</div>`;
+                }
+                el.smartAnswerCards.appendChild(card);
+            }
+        }
+
+        async function exportCleanPDF() {
+            if (state.pdfDocs.length === 0 || state.selectedPages.length === 0) {
+                showToast('Lütfen önce en az bir ders veya sayfa seçin.', 'warning');
+                return;
+            }
+
+            el.exportModal.classList.remove('hidden');
+            const bar = document.getElementById('export-progress-bar');
+            const stepText = document.getElementById('export-step-text');
+            const pctText = document.getElementById('export-percent-text');
+
+            try {
+                const { jsPDF } = window.jspdf;
+                let doc = null;
+                const scale = state.exportScale;
+                const totalSteps = state.selectedPages.length + 1;
+                const includeAnswers = document.getElementById('include-answers').checked;
+                const selectedCourses = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+                const placedOpticCourseIds = new Set();
+                let placedFallbackOptic = false;
+
+                for (let i = 0; i < state.selectedPages.length; i++) {
+                    const pNum = state.selectedPages[i];
+                    const isLast = i === state.selectedPages.length - 1;
+                    const pct = Math.round(((i + 1) / totalSteps) * 100);
+                    bar.style.width = `${pct}%`;
+                    stepText.textContent = `Sayfa ${pNum} temizleniyor...`;
+                    pctText.textContent = `${pct}%`;
+
+                    const page = await getPdfPage(pNum);
+                    const viewport = page.getViewport({ scale });
+
+                    const rawCanvas = document.createElement('canvas');
+                    rawCanvas.width = viewport.width;
+                    rawCanvas.height = viewport.height;
+                    await page.render({ canvasContext: rawCanvas.getContext('2d'), viewport }).promise;
+
+                    const cleanCanvas = document.createElement('canvas');
+                    processPageCanvas(rawCanvas, cleanCanvas, pNum, scale, state.redThreshold, state.contrast, {
+                        drawBlankFormOnPage: false
+                    });
+
+                    // Tek ders seçiliyse boşluk varsa soru sayfasına koy; çoklu seçimde tüm formlar ayrı tek sayfada toplanır
+                    if (state.includeBlankForm && selectedCourses.length <= 1) {
+                        const ctx = cleanCanvas.getContext('2d');
+                        const endingHere = selectedCourses.filter(c => c.endPage === pNum && !placedOpticCourseIds.has(c.uniqueId));
+                        if (endingHere.length > 0) {
+                            const placedIds = placeOpticFormsOnPageCanvas(ctx, cleanCanvas.width, cleanCanvas.height, scale, endingHere);
+                            placedIds.forEach(id => placedOpticCourseIds.add(id));
+                        } else if (selectedCourses.length === 0 && isLast) {
+                            const slot = findEmptySlotOnCanvas(ctx, cleanCanvas.width, cleanCanvas.height, scale, 144 * scale, 228 * scale);
+                            if (slot) {
+                                drawOpticAnswerFormOnCanvas(ctx, cleanCanvas.width, cleanCanvas.height, scale, {
+                                    customX: slot.x,
+                                    customY: slot.y,
+                                    boxW: 144 * scale,
+                                    title: 'CEVAP FORMU',
+                                    filled: false
+                                });
+                                placedFallbackOptic = true;
+                            }
+                        }
+                    }
+
+                    const ptW = viewport.width / scale;
+                    const ptH = viewport.height / scale;
+                    if (!doc) {
+                        doc = new jsPDF({ orientation: ptW > ptH ? 'l' : 'p', unit: 'pt', format: [ptW, ptH] });
+                    } else {
+                        doc.addPage([ptW, ptH], ptW > ptH ? 'l' : 'p');
+                    }
+                    // Kayıpsız PNG kullanarak metinlerdeki JPEG bulanıklığını tamamen önle
+                    doc.addImage(cleanCanvas.toDataURL('image/png'), 'PNG', 0, 0, ptW, ptH, undefined, 'FAST');
+                }
+
+                const pageW = Math.round(595 * scale);
+                const pageH = Math.round(842 * scale);
+                const marginX = 36 * scale;
+                const bottomLimit = pageH - 42 * scale;
+
+                const createExtraPageCanvas = () => {
+                    const cnv = document.createElement('canvas');
+                    cnv.width = pageW;
+                    cnv.height = pageH;
+                    const ctx = cnv.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, pageW, pageH);
+                    drawDormitoryHeaderBanner(ctx, pageW, scale);
+                    return { cnv, ctx };
+                };
+
+                const pushExtraPage = (cnv) => {
+                    doc.addPage([595, 842], 'p');
+                    doc.addImage(cnv.toDataURL('image/png'), 'PNG', 0, 0, 595, 842, undefined, 'FAST');
+                };
+
+                // 1. BÖLÜM: CEVAP FORMLARI (Çoklu seçimde hepsi aynı sayfada, cevap anahtarından ayrı)
+                const remainingOpticCourses = state.includeBlankForm
+                    ? (selectedCourses.length > 0
+                        ? selectedCourses.filter(c => !placedOpticCourseIds.has(c.uniqueId))
+                        : (placedFallbackOptic ? [] : [null]))
+                    : [];
+
+                if (remainingOpticCourses.length > 0) {
+                    let current = createExtraPageCanvas();
+                    let curY = 62 * scale;
+
+                    const useCompact = remainingOpticCourses.length >= 10;
+                    const cols = 3;
+                    const gapX = 18 * scale;
+                    const gapY = (useCompact ? 12 : 20) * scale;
+                    const optHeaderH = (useCompact ? 22 : 28) * scale;
+                    const optRowH = (useCompact ? 15 : 20) * scale;
+                    const boxW = Math.floor((pageW - marginX * 2 - gapX * (cols - 1)) / cols);
+                    const boxH = optHeaderH + optRowH * 10;
+
+                    let colIdx = 0;
+                    for (let idx = 0; idx < remainingOpticCourses.length; idx++) {
+                        if (colIdx === 0 && curY + boxH > bottomLimit) {
+                            pushExtraPage(current.cnv);
+                            current = createExtraPageCanvas();
+                            curY = 62 * scale;
+                        }
+
+                        const c = remainingOpticCourses[idx];
+                        const bx = marginX + colIdx * (boxW + gapX);
+                        drawOpticAnswerFormOnCanvas(current.ctx, pageW, pageH, scale, {
+                            customX: bx,
+                            customY: curY,
+                            boxW,
+                            headerH: optHeaderH,
+                            rowH: optRowH,
+                            title: getCourseOpticFormTitle(c),
+                            filled: state.fillOpticForm,
+                            answers: c ? (c.answers || []) : []
+                        });
+
+                        colIdx++;
+                        if (colIdx === cols || idx === remainingOpticCourses.length - 1) {
+                            colIdx = 0;
+                            curY += boxH + gapY;
+                        }
+                    }
+
+                    pushExtraPage(current.cnv);
+                }
+
+                // 2. BÖLÜM: CEVAP ANAHTARI (Her zaman ayrı bir sayfada)
+                if (includeAnswers && selectedCourses.length > 0) {
+                    let current = createExtraPageCanvas();
+                    let curY = 64 * scale;
+
+                    const drawAnswerKeyTitle = (ctx, text) => {
+                        ctx.fillStyle = '#0f172a';
+                        ctx.font = `bold ${Math.round(13 * scale)}px Inter, sans-serif`;
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'alphabetic';
+                        ctx.fillText(text, marginX, curY + 12 * scale);
+                        curY += 32 * scale;
+                    };
+
+                    drawAnswerKeyTitle(current.ctx, 'CEVAP ANAHTARI');
+
+                    for (const c of selectedCourses) {
+                        if (curY + 42 * scale > bottomLimit) {
+                            pushExtraPage(current.cnv);
+                            current = createExtraPageCanvas();
+                            curY = 64 * scale;
+                            drawAnswerKeyTitle(current.ctx, 'CEVAP ANAHTARI (Devam)');
+                        }
+
+                        const activeCtx = current.ctx;
+                        activeCtx.fillStyle = '#0f172a';
+                        activeCtx.textAlign = 'left';
+                        activeCtx.textBaseline = 'alphabetic';
+                        activeCtx.font = `bold ${Math.round(10.5 * scale)}px Inter, sans-serif`;
+                        activeCtx.fillText(c.fullTitle, marginX, curY);
+                        curY += 16 * scale;
+
+                        if (c.answers && c.answers.length > 0) {
+                            const ansLine = c.answers.map(a => `${a.q}-${a.ans}`).join('   ');
+                            activeCtx.font = `600 ${Math.round(10 * scale)}px Inter, sans-serif`;
+                            activeCtx.fillText(ansLine, marginX, curY);
+                        } else {
+                            activeCtx.font = `normal ${Math.round(9.5 * scale)}px Inter, sans-serif`;
+                            activeCtx.fillText('Cevap anahtarı otomatik ayrıştırılamadı.', marginX, curY);
+                        }
+                        curY += 26 * scale;
+                    }
+
+                    pushExtraPage(current.cnv);
+                }
+
+                const s3 = document.getElementById('step-3-badge');
+                s3.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200';
+                s3.querySelector('span').className = 'w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center';
+
+                const sanitizeFileName = (s) => s.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
+                const studentFormatted = formatStudentName(state.studentName);
+                const dormClean = (state.dormitoryName || '').trim();
+
+                let outName = '';
+                if (studentFormatted) {
+                    if (selectedCourses.length === 1) {
+                        outName = `${studentFormatted} - ${formatCourseFooterLabel(selectedCourses[0])} - AÖL Soruları.pdf`;
+                    } else if (selectedCourses.length > 1) {
+                        outName = `${studentFormatted} - AÖL Soruları (${selectedCourses.length} Ders).pdf`;
+                    } else {
+                        outName = `${studentFormatted} - AÖL Soruları.pdf`;
+                    }
+                } else {
+                    if (selectedCourses.length === 1) {
+                        outName = `${formatCourseFooterLabel(selectedCourses[0])} - AÖL Soruları.pdf`;
+                    } else if (selectedCourses.length > 1) {
+                        outName = dormClean
+                            ? `${dormClean} - AÖL Soruları (${selectedCourses.length} Ders).pdf`
+                            : `AÖL Soruları (${selectedCourses.length} Ders).pdf`;
+                    } else {
+                        outName = `${state.fileName} - AÖL Soruları.pdf`;
+                    }
+                }
+                outName = sanitizeFileName(outName);
+
+                doc.save(outName);
+                showToast('Temiz PDF başarıyla oluşturuldu ve indirildi!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('PDF oluşturulurken hata: ' + err.message, 'error');
+            } finally {
+                el.exportModal.classList.add('hidden');
+            }
+        }
+
+        // Olay Dinleyicileri
+        el.fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                const appendMode = !el.workspaceSection.classList.contains('hidden');
+                handleFilesUpload(e.target.files, appendMode);
+            }
+        });
+
+        el.btnAddMorePdf.addEventListener('click', () => {
+            el.fileInput.click();
+        });
+
+        el.dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            el.dropZone.classList.add('border-blue-500', 'bg-blue-50/40');
+        });
+        el.dropZone.addEventListener('dragleave', () => {
+            el.dropZone.classList.remove('border-blue-500', 'bg-blue-50/40');
+        });
+        el.dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            el.dropZone.classList.remove('border-blue-500', 'bg-blue-50/40');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleFilesUpload(e.dataTransfer.files, false);
+            }
+        });
+
+        el.dormitoryInput.addEventListener('input', (e) => {
+            state.dormitoryName = e.target.value;
+            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+        });
+
+        el.studentInput.addEventListener('input', (e) => {
+            state.studentName = e.target.value;
+            renderSelectedCoursesSummary();
+            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+        });
+
+        el.courseSearch.addEventListener('input', (e) => renderCourseList(e.target.value));
+
+        document.getElementById('btn-select-all-courses').addEventListener('click', () => {
+            state.courses.forEach(c => state.selectedCourseCodes.add(c.uniqueId));
+            syncSelectedPagesFromCourses();
+            renderCourseList(el.courseSearch.value);
+            renderSelectedCoursesSummary();
+            renderBlankFormPreview();
+            updateSmartAnswerPreview();
+        });
+
+        document.getElementById('btn-filter-selected-only').addEventListener('click', (e) => {
+            state.showSelectedOnly = !state.showSelectedOnly;
+            const btn = e.currentTarget;
+            if (state.showSelectedOnly) {
+                btn.className = 'flex-1 text-[11px] py-1.5 px-2 bg-blue-600 text-white border border-blue-600 rounded-lg font-semibold transition';
+                btn.textContent = 'Tüm Dersler';
+            } else {
+                btn.className = 'flex-1 text-[11px] py-1.5 px-2 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 text-slate-700 border border-slate-200 rounded-lg font-medium transition';
+                btn.textContent = 'Sadece Seçililer';
+            }
+            renderCourseList(el.courseSearch.value);
+        });
+
+        document.getElementById('btn-copy-selected-list').addEventListener('click', async () => {
+            const selected = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+            if (selected.length === 0) {
+                showToast('Kopyalanacak seçili ders bulunmuyor.', 'warning');
+                return;
+            }
+            const studentFormatted = formatStudentName(state.studentName);
+            const header = studentFormatted
+                ? `${studentFormatted} - Seçili Dersler (${selected.length} Ders):`
+                : `Seçili Dersler (${selected.length} Ders):`;
+            const lines = selected.map((c, i) => `${i + 1}. ${c.fullTitle}${state.pdfDocs.length > 1 ? ' [' + c.sourceLabel + ']' : ''}`);
+            const text = [header, ...lines].join('\n');
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Seçili ders listesi panoya kopyalandı!', 'success');
+            } catch (err) {
+                showToast('Kopyalama yapılamadı.', 'error');
+            }
+        });
+
+        document.getElementById('btn-clear-courses').addEventListener('click', () => {
+            state.selectedCourseCodes.clear();
+            syncSelectedPagesFromCourses();
+            renderCourseList(el.courseSearch.value);
+            renderSelectedCoursesSummary();
+            renderBlankFormPreview();
+            updateSmartAnswerPreview();
+        });
+
+        document.getElementById('toggle-smart-mask').addEventListener('change', (e) => {
+            state.smartMaskEnabled = e.target.checked;
+            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+        });
+
+        document.getElementById('include-blank-form').addEventListener('change', (e) => {
+            state.includeBlankForm = e.target.checked;
+            updateSmartAnswerPreview();
+            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+        });
+
+        document.getElementById('include-answers').addEventListener('change', () => {
+            updateSmartAnswerPreview();
+            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+        });
+
+        document.getElementById('btn-toggle-filled-form').addEventListener('click', () => {
+            state.fillOpticForm = !state.fillOpticForm;
+            document.getElementById('filled-form-btn-text').textContent = state.fillOpticForm
+                ? 'Cevap Formunu Boşalt (Öğrenci Testi)'
+                : 'Cevap Formunu Kodla (Çözümlü Yap)';
+            renderBlankFormPreview();
+            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+        });
+
+        const sliderRed = document.getElementById('slider-red-threshold');
+        const sliderContrast = document.getElementById('slider-contrast');
+
+        sliderRed.addEventListener('input', (e) => {
+            state.redThreshold = Number(e.target.value);
+            document.getElementById('val-red-threshold').textContent = String(state.redThreshold);
+            if (state.currentPreviewPage) {
+                const isLast = state.selectedPages.length > 0 && state.currentPreviewPage === state.selectedPages[state.selectedPages.length - 1];
+                processPageCanvas(el.canvasOriginal, el.canvasClean, state.currentPreviewPage, 1.5, state.redThreshold, state.contrast, {
+                    drawBlankFormOnPage: true,
+                    isLastPage: isLast
+                });
+            }
+        });
+
+        sliderContrast.addEventListener('input', (e) => {
+            state.contrast = Number(e.target.value);
+            document.getElementById('val-contrast').textContent = `%${state.contrast}`;
+            if (state.currentPreviewPage) {
+                const isLast = state.selectedPages.length > 0 && state.currentPreviewPage === state.selectedPages[state.selectedPages.length - 1];
+                processPageCanvas(el.canvasOriginal, el.canvasClean, state.currentPreviewPage, 1.5, state.redThreshold, state.contrast, {
+                    drawBlankFormOnPage: true,
+                    isLastPage: isLast
+                });
+            }
+        });
+
+        document.getElementById('select-scale').addEventListener('change', (e) => {
+            state.exportScale = Number(e.target.value);
+            const labels = { '1.5': '1.5x (Standart)', '2': '2.0x (İyi)', '2.5': '2.5x (Yüksek)', '3': '3.0x (300 DPI PNG)' };
+            document.getElementById('val-scale').textContent = labels[String(state.exportScale)] || `${state.exportScale}x`;
+        });
+
+        document.getElementById('btn-reset-filters').addEventListener('click', () => {
+            state.redThreshold = 40;
+            state.contrast = 120;
+            sliderRed.value = 40;
+            sliderContrast.value = 120;
+            document.getElementById('val-red-threshold').textContent = '40';
+            document.getElementById('val-contrast').textContent = '%120';
+            if (state.currentPreviewPage) {
+                const isLast = state.selectedPages.length > 0 && state.currentPreviewPage === state.selectedPages[state.selectedPages.length - 1];
+                processPageCanvas(el.canvasOriginal, el.canvasClean, state.currentPreviewPage, 1.5, state.redThreshold, state.contrast, {
+                    drawBlankFormOnPage: true,
+                    isLastPage: isLast
+                });
+            }
+        });
+
+        document.getElementById('btn-add-manual-page').addEventListener('click', () => {
+            const val = Number(document.getElementById('manual-page-input').value);
+            if (val >= 1 && val <= state.totalPages) {
+                if (!state.selectedPages.includes(val)) {
+                    state.selectedPages.push(val);
+                    state.selectedPages.sort((a, b) => a - b);
+                    renderSelectedPagesBar();
+                }
+                loadPreviewPage(val);
+            } else {
+                showToast(`Lütfen 1 ile ${state.totalPages} arasında bir sayfa numarası girin.`, 'warning');
+            }
+        });
+
+        document.getElementById('btn-prev-preview').addEventListener('click', () => {
+            const idx = state.selectedPages.indexOf(state.currentPreviewPage);
+            if (idx > 0) loadPreviewPage(state.selectedPages[idx - 1]);
+        });
+
+        document.getElementById('btn-next-preview').addEventListener('click', () => {
+            const idx = state.selectedPages.indexOf(state.currentPreviewPage);
+            if (idx >= 0 && idx < state.selectedPages.length - 1) loadPreviewPage(state.selectedPages[idx + 1]);
+        });
+
+        document.getElementById('mode-clean').addEventListener('click', () => { state.previewMode = 'clean'; updatePreviewModeUI(); });
+        document.getElementById('mode-split').addEventListener('click', () => { state.previewMode = 'split'; updatePreviewModeUI(); });
+        document.getElementById('mode-original').addEventListener('click', () => { state.previewMode = 'original'; updatePreviewModeUI(); });
+
+        document.getElementById('btn-zoom-in').addEventListener('click', () => { state.zoom = Math.min(2.0, state.zoom + 0.15); applyZoom(); });
+        document.getElementById('btn-zoom-out').addEventListener('click', () => { state.zoom = Math.max(0.5, state.zoom - 0.15); applyZoom(); });
+
+        let isDraggingCompare = false;
+        el.compareHandle.addEventListener('mousedown', () => { isDraggingCompare = true; });
+        window.addEventListener('mouseup', () => { isDraggingCompare = false; });
+        window.addEventListener('mousemove', (e) => {
+            if (!isDraggingCompare) return;
+            const rect = el.canvasWrapper.getBoundingClientRect();
+            const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+            el.compareOverlay.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+            el.compareLine.style.left = `${pct}%`;
+            el.compareHandle.style.left = `${pct}%`;
+        });
+
+        document.getElementById('btn-export-pdf').addEventListener('click', exportCleanPDF);
+        el.btnReset.addEventListener('click', () => location.reload());
+    </script>
+</body>
+</html>
