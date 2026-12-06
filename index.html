@@ -234,18 +234,24 @@
                                     Yurt / Kurum Adı:
                                 </label>
                                 <div class="relative">
-                                    <svg class="w-4 h-4 text-blue-600 absolute left-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <rect x="2" y="7" width="2" height="14"/>
-                                        <polygon points="1.8,7 3,3.5 4.2,7"/>
-                                        <rect x="20" y="7" width="2" height="14"/>
-                                        <polygon points="19.8,7 21,3.5 22.2,7"/>
-                                        <path d="M6.5 14a5.5 5.5 0 0 1 11 0z"/>
-                                        <rect x="11.4" y="4.5" width="1.2" height="4.2"/>
-                                        <rect x="5.5" y="14" width="13" height="7" rx="0.5"/>
+                                    <svg class="w-4 h-4 text-blue-600 absolute left-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="2.2" y="7.5" width="2.2" height="13.5"/>
+                                        <polygon points="1.8,7.5 3.3,3.5 4.8,7.5"/>
+                                        <rect x="19.6" y="7.5" width="2.2" height="13.5"/>
+                                        <polygon points="19.2,7.5 20.7,3.5 22.2,7.5"/>
+                                        <path d="M6.8 14a5.2 5.2 0 0 1 10.4 0"/>
+                                        <line x1="12" y1="8.8" x2="12" y2="4.5"/>
+                                        <rect x="5.8" y="14" width="12.4" height="7" rx="0.5"/>
                                     </svg>
                                     <input type="text" id="dormitory-input" value="" placeholder="Örn: Kurum veya Yurt Adı"
-                                           class="w-full pl-8 pr-2.5 py-2 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white uppercase transition">
+                                           class="w-full pl-8 pr-7 py-2 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white uppercase transition">
+                                    <button type="button" id="btn-clear-dormitory" title="Kurum adını temizle"
+                                            class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-200 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center text-[11px] font-bold leading-none transition">×</button>
                                 </div>
+                                <label class="inline-flex items-center gap-1.5 mt-1.5 text-[10.5px] text-slate-500 cursor-pointer select-none">
+                                    <input type="checkbox" id="chk-remember-dormitory" class="w-3 h-3 accent-blue-600 rounded">
+                                    <span>Bu cihazda hatırla</span>
+                                </label>
                             </div>
                             <div class="sm:col-span-5">
                                 <label for="exam-date-input" class="block text-xs font-medium text-slate-600 mb-1">
@@ -312,43 +318,68 @@
                     </div>
                 </div>
 
-                <!-- 1. Ders Seçim Kartı -->
+                <!-- 1. Ders Seçim & Teyit Kartı (Birleştirilmiş Sade Düzen) -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="list-filter" class="w-4 h-4 text-blue-600"></i>
-                            <h2 class="font-bold text-xs sm:text-sm text-slate-800">1. Ayıklanacak Dersi Seçin</h2>
+                    <div class="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i data-lucide="list-filter" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                            <h2 class="font-bold text-xs sm:text-sm text-slate-800 truncate">1. Ayıklanacak Dersi Seçin</h2>
                         </div>
-                        <span id="course-count-badge" class="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">0 Ders</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span id="course-count-badge" class="hidden">0 Ders</span>
+                            <button type="button" id="btn-copy-selected-list" title="Seçili ders listesini kopyala" class="p-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-slate-200 hover:border-emerald-300 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" id="btn-new-exam-reset" title="Yeni sınav / öğrenci için seçimleri temizle (PDF'ler kalır)" class="p-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 hover:border-rose-200 transition">
+                                <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="p-4">
-                        <div class="relative mb-3">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="course-search" placeholder="Ders adı veya kodu ara (örn: Biyoloji, 441)..." 
-                                   class="w-full pl-9 pr-3 py-2 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                    <div class="p-3.5 space-y-2.5">
+                        <!-- 2'li Net Sekme: Tüm Dersler / Seçililer -->
+                        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200 text-[11px] font-semibold">
+                            <button type="button" id="tab-courses-all" class="py-1.5 px-2 rounded-lg bg-white text-blue-700 shadow-2xs flex items-center justify-center gap-1.5 transition">
+                                <span>Tüm Dersler</span>
+                                <span id="tab-all-count" class="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold">0</span>
+                            </button>
+                            <button type="button" id="tab-courses-selected" class="py-1.5 px-2 rounded-lg text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+                                <span>Seçililer</span>
+                                <span id="tab-selected-count" class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-600 text-white font-bold">0</span>
+                            </button>
                         </div>
 
-                        <div class="flex gap-1.5 mb-3">
-                            <button id="btn-select-all-courses" class="flex-1 text-[11px] py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg font-medium transition">
-                                Tümünü Tikle
+                        <div class="flex items-center gap-1.5">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="course-search" placeholder="Ders adı veya kodu ara (örn: Biyoloji, 441)..." 
+                                       class="w-full pl-8 pr-2.5 py-1.5 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                            </div>
+                            <button type="button" id="btn-select-all-courses" title="Tüm dersleri seç" class="text-[11px] py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg font-medium whitespace-nowrap transition">
+                                Tümü
                             </button>
-                            <button id="btn-filter-selected-only" class="flex-1 text-[11px] py-1.5 px-2 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 text-slate-700 border border-slate-200 rounded-lg font-medium transition">
-                                Sadece Seçililer
-                            </button>
-                            <button id="btn-clear-courses" class="text-[11px] py-1.5 px-2.5 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 border border-slate-200 rounded-lg font-medium transition">
+                            <button type="button" id="btn-clear-courses" title="Tüm ders seçimlerini temizle" class="text-[11px] py-1.5 px-2 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 border border-slate-200 rounded-lg font-medium whitespace-nowrap transition">
                                 Temizle
                             </button>
                         </div>
 
+                        <!-- Kompakt Seçili Dersler Şeridi (Sadece Tüm Dersler modunda ve seçim varken görünür) -->
+                        <div id="selected-compact-bar" class="hidden p-2 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span id="selected-summary-title" class="font-bold text-emerald-900 truncate">Seçili Dersler</span>
+                                <span id="selected-summary-pages-info" class="text-emerald-700 font-semibold shrink-0">0 sayfa</span>
+                            </div>
+                            <div id="selected-compact-chips" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto pr-0.5"></div>
+                        </div>
+
                         <!-- İlgisiz Soruları Otomatik Maskeleme Anahtarı -->
-                        <div class="mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+                        <div class="p-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="text-xs font-bold text-amber-900 flex items-center gap-1">
+                                <div class="text-[11.5px] font-bold text-amber-900 flex items-center gap-1">
                                     <i data-lucide="scissors" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
                                     <span>İlgisiz Soruları Otomatik Sil</span>
                                 </div>
-                                <div class="text-[11px] text-amber-800/80 leading-tight mt-0.5">Aynı sayfadaki önceki ve sonraki ders sorularını beyazla kapatır.</div>
+                                <div class="text-[10.5px] text-amber-800/80 leading-tight mt-0.5">Aynı sayfadaki önceki ve sonraki ders sorularını beyazla kapatır.</div>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer shrink-0">
                                 <input type="checkbox" id="toggle-smart-mask" class="sr-only peer" checked>
@@ -357,37 +388,7 @@
                         </div>
 
                         <!-- Ders Listesi -->
-                        <div id="course-list" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
-                    </div>
-                </div>
-
-                <!-- 1.5 Seçili Dersler Kontrol & Teyit Listesi -->
-                <div id="selected-courses-summary-card" class="bg-white rounded-2xl border-2 border-emerald-200 shadow-sm overflow-hidden">
-                    <div class="p-3 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-700 shrink-0"></i>
-                            <div class="min-w-0">
-                                <h2 class="font-bold text-xs sm:text-sm text-emerald-950 truncate" id="selected-summary-title">Seçili Dersler (Teyit Listesi)</h2>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <span id="selected-summary-count" class="text-[11px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">0 Ders</span>
-                            <button type="button" id="btn-copy-selected-list" title="Seçili ders listesini kopyala" class="p-1 rounded-lg bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <button type="button" id="btn-new-exam-reset" title="Yeni sınav / öğrenci için seçimleri temizle (PDF'ler kalır)" class="p-1 rounded-lg bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 hover:border-rose-200 transition">
-                                <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="p-3">
-                        <div id="selected-courses-summary-list" class="max-h-56 overflow-y-auto space-y-1 pr-1 text-xs">
-                            <div class="text-slate-400 text-center py-3">Henüz ders seçilmedi.</div>
-                        </div>
-                        <div id="selected-summary-footer" class="hidden mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                            <span id="selected-summary-pages-info">Toplam 0 soru sayfası</span>
-                            <span class="text-emerald-700 font-medium">Yanlış seçileni × ile çıkarın</span>
-                        </div>
+                        <div id="course-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-1"></div>
                     </div>
                 </div>
 
@@ -464,12 +465,18 @@
                         </button>
                     </div>
 
-                    <div class="flex items-center justify-between px-1 text-[10.5px] text-slate-500">
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <div class="space-y-1 px-1 text-[10.5px] text-slate-600">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-blue-800">
+                                <input type="checkbox" id="chk-booklet-include-answers" class="w-3.5 h-3.5 accent-blue-600 rounded">
+                                <span>Kitapçık (A5) sonuna cevap anahtarı ekle</span>
+                            </label>
+                            <span class="text-blue-700 font-semibold shrink-0">A5 • A4</span>
+                        </div>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-500">
                             <input type="checkbox" id="chk-answer-filled-optic" class="w-3.5 h-3.5 accent-slate-800 rounded">
                             <span>Cevap PDF'ine çözümlü optik ekle</span>
                         </label>
-                        <span class="text-blue-700 font-semibold">A5 Kitapçık • A4 Optik</span>
                     </div>
                 </div>
             </div>
@@ -840,9 +847,19 @@
         lucide.createIcons();
 
         const DORMITORY_STORAGE_KEY = 'selcuklu_dormitory_name';
+        const DORMITORY_REMEMBER_KEY = 'selcuklu_dormitory_remember';
+        const DORMITORY_SESSION_KEY = 'selcuklu_dormitory_session';
+        let rememberDormitory = false;
         let savedDormitoryName = '';
         try {
-            savedDormitoryName = localStorage.getItem(DORMITORY_STORAGE_KEY) || '';
+            rememberDormitory = localStorage.getItem(DORMITORY_REMEMBER_KEY) === '1';
+            if (rememberDormitory) {
+                savedDormitoryName = localStorage.getItem(DORMITORY_STORAGE_KEY) || '';
+            } else {
+                // Eski sürümden kalmış kalıcı kurum adını temizle; sadece mevcut sekme oturumunda tut
+                localStorage.removeItem(DORMITORY_STORAGE_KEY);
+                savedDormitoryName = sessionStorage.getItem(DORMITORY_SESSION_KEY) || '';
+            }
         } catch (_) {
             savedDormitoryName = '';
         }
@@ -909,14 +926,19 @@
             analyzingStatus: document.getElementById('analyzing-status'),
             analyzingProgress: document.getElementById('analyzing-progress'),
             dormitoryInput: document.getElementById('dormitory-input'),
+            btnClearDormitory: document.getElementById('btn-clear-dormitory'),
+            chkRememberDormitory: document.getElementById('chk-remember-dormitory'),
             studentInput: document.getElementById('student-input'),
             courseList: document.getElementById('course-list'),
             courseSearch: document.getElementById('course-search'),
             courseCountBadge: document.getElementById('course-count-badge'),
+            tabCoursesAll: document.getElementById('tab-courses-all'),
+            tabCoursesSelected: document.getElementById('tab-courses-selected'),
+            tabAllCount: document.getElementById('tab-all-count'),
+            tabSelectedCount: document.getElementById('tab-selected-count'),
+            selectedCompactBar: document.getElementById('selected-compact-bar'),
+            selectedCompactChips: document.getElementById('selected-compact-chips'),
             selectedSummaryTitle: document.getElementById('selected-summary-title'),
-            selectedSummaryCount: document.getElementById('selected-summary-count'),
-            selectedSummaryList: document.getElementById('selected-courses-summary-list'),
-            selectedSummaryFooter: document.getElementById('selected-summary-footer'),
             selectedSummaryPagesInfo: document.getElementById('selected-summary-pages-info'),
             selectedPagesBar: document.getElementById('selected-pages-bar'),
             previewPlaceholder: document.getElementById('preview-placeholder'),
@@ -937,9 +959,16 @@
             exportModal: document.getElementById('export-modal')
         };
 
-        if (el.dormitoryInput) {
-            el.dormitoryInput.value = state.dormitoryName;
+        function syncDormitoryUI() {
+            if (el.dormitoryInput) el.dormitoryInput.value = state.dormitoryName;
+            if (el.btnClearDormitory) {
+                el.btnClearDormitory.classList.toggle('hidden', !state.dormitoryName.trim());
+            }
+            if (el.chkRememberDormitory) {
+                el.chkRememberDormitory.checked = rememberDormitory;
+            }
         }
+        syncDormitoryUI();
 
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
@@ -1370,39 +1399,98 @@
         }
 
         function drawOttomanMosqueEmblem(ctx, x, y, size) {
+            // Toner/mürekkep dostu içi boş, net siyah çizgili (outline) Osmanlı cami amblemi
             ctx.save();
             ctx.strokeStyle = '#0f172a';
-            ctx.fillStyle = '#0f172a';
-            ctx.lineWidth = Math.max(1, size * 0.07);
+            ctx.fillStyle = '#ffffff';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const lw = Math.max(1.1, size * 0.048);
+            ctx.lineWidth = lw;
 
+            // Sol Minare (gövde + şerefe + külah)
+            const mW = size * 0.085;
+            const lmx = x + size * 0.09;
             ctx.beginPath();
-            ctx.arc(x + size * 0.5, y + size * 0.62, size * 0.26, Math.PI, 0);
-            ctx.closePath();
+            ctx.rect(lmx, y + size * 0.30, mW, size * 0.60);
             ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(x + size * 0.5, y + size * 0.36);
-            ctx.lineTo(x + size * 0.5, y + size * 0.16);
             ctx.stroke();
 
-            ctx.fillRect(x + size * 0.22, y + size * 0.62, size * 0.56, size * 0.28);
-
-            ctx.fillRect(x + size * 0.08, y + size * 0.28, size * 0.08, size * 0.62);
-            ctx.fillRect(x + size * 0.84, y + size * 0.28, size * 0.08, size * 0.62);
-
             ctx.beginPath();
-            ctx.moveTo(x + size * 0.07, y + size * 0.28);
-            ctx.lineTo(x + size * 0.12, y + size * 0.14);
-            ctx.lineTo(x + size * 0.17, y + size * 0.28);
+            ctx.moveTo(lmx - size * 0.015, y + size * 0.30);
+            ctx.lineTo(lmx + mW / 2, y + size * 0.13);
+            ctx.lineTo(lmx + mW + size * 0.015, y + size * 0.30);
             ctx.closePath();
             ctx.fill();
+            ctx.stroke();
+
+            if (size >= 24) {
+                ctx.beginPath();
+                ctx.moveTo(lmx - size * 0.02, y + size * 0.44);
+                ctx.lineTo(lmx + mW + size * 0.02, y + size * 0.44);
+                ctx.stroke();
+            }
+
+            // Sağ Minare (gövde + şerefe + külah)
+            const rmx = x + size * 0.91 - mW;
+            ctx.beginPath();
+            ctx.rect(rmx, y + size * 0.30, mW, size * 0.60);
+            ctx.fill();
+            ctx.stroke();
 
             ctx.beginPath();
-            ctx.moveTo(x + size * 0.83, y + size * 0.28);
-            ctx.lineTo(x + size * 0.88, y + size * 0.14);
-            ctx.lineTo(x + size * 0.93, y + size * 0.28);
+            ctx.moveTo(rmx - size * 0.015, y + size * 0.30);
+            ctx.lineTo(rmx + mW / 2, y + size * 0.13);
+            ctx.lineTo(rmx + mW + size * 0.015, y + size * 0.30);
             ctx.closePath();
             ctx.fill();
+            ctx.stroke();
+
+            if (size >= 24) {
+                ctx.beginPath();
+                ctx.moveTo(rmx - size * 0.02, y + size * 0.44);
+                ctx.lineTo(rmx + mW + size * 0.02, y + size * 0.44);
+                ctx.stroke();
+            }
+
+            // Orta Kubbe (içi beyaz, dış hat çizgili) + Alem
+            ctx.beginPath();
+            ctx.arc(x + size * 0.5, y + size * 0.60, size * 0.255, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x + size * 0.5, y + size * 0.345);
+            ctx.lineTo(x + size * 0.5, y + size * 0.17);
+            ctx.stroke();
+
+            if (size >= 24) {
+                ctx.beginPath();
+                ctx.arc(x + size * 0.5, y + size * 0.23, size * 0.024, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Ana Gövde (içi beyaz, çerçeveli)
+            ctx.beginPath();
+            ctx.rect(x + size * 0.22, y + size * 0.60, size * 0.56, size * 0.30);
+            ctx.fill();
+            ctx.stroke();
+
+            // Büyük boyda ortada zarif kemerli kapı çizgisi
+            if (size >= 24) {
+                const dw = size * 0.13;
+                const dh = size * 0.16;
+                const dx = x + size * 0.5 - dw / 2;
+                const dy = y + size * 0.90;
+                ctx.beginPath();
+                ctx.moveTo(dx, dy);
+                ctx.lineTo(dx, dy - dh * 0.55);
+                ctx.arc(x + size * 0.5, dy - dh * 0.55, dw / 2, Math.PI, 0);
+                ctx.lineTo(dx + dw, dy);
+                ctx.stroke();
+            }
 
             ctx.restore();
         }
@@ -1586,22 +1674,49 @@
             ctx.lineTo(pageW - m - 36 * scale, 188 * scale);
             ctx.stroke();
 
-            // Tarihli Deneme Başlık Bandı
-            const bandY = 212 * scale;
-            const bandH = 68 * scale;
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(m + 24 * scale, bandY, innerW - 48 * scale, bandH);
+            // Tarihli Deneme Başlık Bandı (Toner Dostu Çift Çerçeveli Kurumsal Kutu)
+            const bandX = m + 24 * scale;
+            const bandW = innerW - 48 * scale;
+            const bandY = 210 * scale;
+            const bandH = 72 * scale;
 
             ctx.fillStyle = '#ffffff';
-            ctx.font = `800 ${Math.round(15.5 * scale)}px Inter, sans-serif`;
-            ctx.fillText(`${dateStr} TARİHLİ`, pageW / 2, bandY + 23 * scale);
-            ctx.font = `700 ${Math.round(13.5 * scale)}px Inter, sans-serif`;
-            ctx.fillText('AÖL DENEME SINAVI', pageW / 2, bandY + 47 * scale);
+            ctx.fillRect(bandX, bandY, bandW, bandH);
 
-            // Talebe Adı Soyadı Kutusu
+            // Dış kalın çerçeve + iç zarif çerçeve
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.0 * scale;
+            ctx.strokeRect(bandX, bandY, bandW, bandH);
+
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 0.75 * scale;
+            ctx.strokeRect(bandX + 4 * scale, bandY + 4 * scale, bandW - 8 * scale, bandH - 8 * scale);
+
+            // Sol ve sağ kenarlarda ince kurumsal vurgu çizgisi (minimum mürekkep, yüksek odak)
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(bandX, bandY, 5 * scale, bandH);
+            ctx.fillRect(bandX + bandW - 5 * scale, bandY, 5 * scale, bandH);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `800 ${Math.round(16 * scale)}px Inter, sans-serif`;
+            ctx.fillText(`${dateStr} TARİHLİ`, pageW / 2, bandY + 23 * scale);
+
+            // Başlık içi ince zarif ayırıcı
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 0.8 * scale;
+            ctx.beginPath();
+            ctx.moveTo(pageW / 2 - 72 * scale, bandY + 37 * scale);
+            ctx.lineTo(pageW / 2 + 72 * scale, bandY + 37 * scale);
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = `800 ${Math.round(13.5 * scale)}px Inter, sans-serif`;
+            ctx.fillText('AÖL DENEME SINAVI', pageW / 2, bandY + 53 * scale);
+
+            // Talebe Adı Soyadı Kutusu (Toner dostu beyaz zemin)
             const stBoxY = 304 * scale;
             const stBoxH = 62 * scale;
-            ctx.fillStyle = '#f8fafc';
+            ctx.fillStyle = '#ffffff';
             ctx.fillRect(m + 24 * scale, stBoxY, innerW - 48 * scale, stBoxH);
             ctx.strokeStyle = '#334155';
             ctx.lineWidth = 1.2 * scale;
@@ -1652,10 +1767,10 @@
                 }
             });
 
-            // Alt Sınav Yönergesi Kutusu
+            // Alt Sınav Yönergesi Kutusu (Toner dostu beyaz zemin)
             const noteH = 92 * scale;
             const noteY = pageH - m - noteH - 22 * scale;
-            ctx.fillStyle = '#f8fafc';
+            ctx.fillStyle = '#ffffff';
             ctx.fillRect(m + 24 * scale, noteY, innerW - 48 * scale, noteH);
             ctx.strokeStyle = '#94a3b8';
             ctx.lineWidth = 1 * scale;
@@ -2363,44 +2478,61 @@
             }
         }
 
+        function syncCourseTabUI() {
+            if (!el.tabCoursesAll || !el.tabCoursesSelected) return;
+            if (state.showSelectedOnly) {
+                el.tabCoursesAll.className = 'py-1.5 px-2 rounded-lg text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+                el.tabCoursesSelected.className = 'py-1.5 px-2 rounded-lg bg-white text-emerald-700 shadow-2xs flex items-center justify-center gap-1.5 transition';
+            } else {
+                el.tabCoursesAll.className = 'py-1.5 px-2 rounded-lg bg-white text-blue-700 shadow-2xs flex items-center justify-center gap-1.5 transition';
+                el.tabCoursesSelected.className = 'py-1.5 px-2 rounded-lg text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+            }
+        }
+
         function renderSelectedCoursesSummary() {
             const selected = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
             const studentFormatted = formatStudentName(state.studentName);
 
-            el.selectedSummaryTitle.textContent = studentFormatted
-                ? `${studentFormatted} — Seçili Dersler`
-                : 'Seçili Dersler (Teyit Listesi)';
-            el.selectedSummaryCount.textContent = `${selected.length} Ders`;
-            el.selectedSummaryList.innerHTML = '';
+            if (el.tabAllCount) el.tabAllCount.textContent = String(state.courses.length);
+            if (el.tabSelectedCount) {
+                el.tabSelectedCount.textContent = String(selected.length);
+                el.tabSelectedCount.className = selected.length > 0
+                    ? 'text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-600 text-white font-bold'
+                    : 'text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 font-bold';
+            }
+            if (el.selectedSummaryTitle) {
+                el.selectedSummaryTitle.textContent = studentFormatted
+                    ? `${studentFormatted} • ${selected.length} Ders`
+                    : `${selected.length} Ders Seçili`;
+            }
+            if (el.selectedSummaryPagesInfo) {
+                el.selectedSummaryPagesInfo.textContent = `${state.selectedPages.length} sayfa`;
+            }
+            syncCourseTabUI();
 
-            if (selected.length === 0) {
-                el.selectedSummaryList.innerHTML = `<div class="text-slate-400 text-center py-3">Henüz ders seçilmedi.</div>`;
-                el.selectedSummaryFooter.classList.add('hidden');
+            if (!el.selectedCompactBar || !el.selectedCompactChips) return;
+
+            // Sadece "Tüm Dersler" sekmesindeyken ve en az 1 ders seçiliyse kompakt etiket şeridini göster (tekrarı önler)
+            if (selected.length === 0 || state.showSelectedOnly) {
+                el.selectedCompactBar.classList.add('hidden');
+                el.selectedCompactChips.innerHTML = '';
                 return;
             }
 
-            selected.forEach((c, idx) => {
-                const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/60 border border-emerald-200/80 text-slate-800';
-                const sourceBadge = state.pdfDocs.length > 1
-                    ? `<span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-white text-slate-500 border border-slate-200">${c.sourceLabel}</span>`
-                    : '';
-                row.innerHTML = `
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
-                        <span class="font-semibold truncate" title="${c.fullTitle}">${c.fullTitle}</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        ${sourceBadge}
-                        <button type="button" class="w-5 h-5 rounded-md bg-white hover:bg-rose-100 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 flex items-center justify-center font-bold text-xs transition" title="Listeden çıkar">×</button>
-                    </div>
-                `;
-                row.querySelector('button').onclick = () => toggleCourseSelection(c.uniqueId);
-                el.selectedSummaryList.appendChild(row);
-            });
+            el.selectedCompactBar.classList.remove('hidden');
+            el.selectedCompactChips.innerHTML = '';
 
-            el.selectedSummaryFooter.classList.remove('hidden');
-            el.selectedSummaryPagesInfo.textContent = `Toplam ${state.selectedPages.length} soru sayfası`;
+            selected.forEach((c, idx) => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded-lg bg-white border border-emerald-200 text-[10.5px] font-semibold text-emerald-950 shadow-2xs';
+                chip.innerHTML = `
+                    <span class="text-emerald-700 font-bold">${idx + 1}.</span>
+                    <span class="truncate max-w-[165px]" title="${c.fullTitle}">${c.fullTitle}</span>
+                    <button type="button" class="text-slate-400 hover:text-rose-600 font-bold leading-none ml-0.5" title="Listeden çıkar">×</button>
+                `;
+                chip.querySelector('button').onclick = () => toggleCourseSelection(c.uniqueId);
+                el.selectedCompactChips.appendChild(chip);
+            });
         }
 
         function renderCourseList(filterText = '') {
@@ -2410,42 +2542,71 @@
                 const matchesSelected = !state.showSelectedOnly || state.selectedCourseCodes.has(c.uniqueId);
                 return matchesSearch && matchesSelected;
             });
-            el.courseCountBadge.textContent = `${state.courses.length} Ders (${state.selectedCourseCodes.size} Seçili)`;
+            if (el.courseCountBadge) {
+                el.courseCountBadge.textContent = `${state.courses.length} Ders (${state.selectedCourseCodes.size} Seçili)`;
+            }
+            if (el.tabAllCount) el.tabAllCount.textContent = String(state.courses.length);
+            if (el.tabSelectedCount) el.tabSelectedCount.textContent = String(state.selectedCourseCodes.size);
             el.courseList.innerHTML = '';
 
             if (filtered.length === 0) {
-                el.courseList.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">Eşleşen ders bulunamadı.</div>`;
+                const emptyMsg = state.showSelectedOnly && state.selectedCourseCodes.size === 0
+                    ? 'Henüz ders seçilmedi. "Tüm Dersler" sekmesinden ders seçebilirsiniz.'
+                    : 'Eşleşen ders bulunamadı.';
+                el.courseList.innerHTML = `<div class="text-xs text-slate-400 text-center py-5 px-2">${emptyMsg}</div>`;
                 return;
             }
 
-            for (const c of filtered) {
+            filtered.forEach((c, idx) => {
                 const isSelected = state.selectedCourseCodes.has(c.uniqueId);
                 const pageRange = c.pages.length > 1 ? `S. ${c.pages[0]}-${c.pages[c.pages.length - 1]}` : `S. ${c.pages[0]}`;
 
                 const row = document.createElement('label');
                 row.className = `w-full text-left px-3 py-2 rounded-xl border text-xs transition flex items-center justify-between gap-2.5 cursor-pointer select-none ${
-                    isSelected
-                        ? 'bg-blue-50 text-blue-900 border-blue-400 font-semibold shadow-2xs'
-                        : 'bg-slate-50 hover:bg-blue-50/40 text-slate-700 border-slate-200'
+                    state.showSelectedOnly
+                        ? 'bg-emerald-50/70 text-emerald-950 border-emerald-300 font-semibold shadow-2xs'
+                        : (isSelected
+                            ? 'bg-blue-50 text-blue-900 border-blue-400 font-semibold shadow-2xs'
+                            : 'bg-slate-50 hover:bg-blue-50/40 text-slate-700 border-slate-200')
                 }`;
 
                 const sourceTag = state.pdfDocs.length > 1
-                    ? `<span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 font-medium">${c.sourceLabel}</span>`
+                    ? `<span class="shrink-0 text-[9px] px-1.5 py-0.5 rounded bg-white/80 text-slate-600 border border-slate-200 font-medium">${c.sourceLabel}</span>`
                     : '';
-                row.innerHTML = `
-                    <div class="flex items-center gap-2 min-w-0">
-                        <input type="checkbox" ${isSelected ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded border-slate-300 shrink-0 cursor-pointer">
-                        <span class="truncate">${c.fullTitle}</span>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        ${sourceTag}
-                        <span class="text-[10px] px-2 py-0.5 rounded-full ${isSelected ? 'bg-blue-600 text-white font-semibold' : 'bg-white text-slate-500 border border-slate-200'}">${pageRange}</span>
-                    </div>
-                `;
-                const cb = row.querySelector('input[type="checkbox"]');
-                cb.onchange = () => toggleCourseSelection(c.uniqueId);
+
+                if (state.showSelectedOnly) {
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                            <span class="truncate" title="${c.fullTitle}">${c.fullTitle}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${sourceTag}
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-600 text-white font-semibold">${pageRange}</span>
+                            <button type="button" class="w-5 h-5 rounded-md bg-white hover:bg-rose-100 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 flex items-center justify-center font-bold text-xs transition" title="Listeden çıkar">×</button>
+                        </div>
+                    `;
+                    row.querySelector('button').onclick = (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleCourseSelection(c.uniqueId);
+                    };
+                } else {
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2 min-w-0">
+                            <input type="checkbox" ${isSelected ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded border-slate-300 shrink-0 cursor-pointer">
+                            <span class="truncate" title="${c.fullTitle}">${c.fullTitle}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${sourceTag}
+                            <span class="text-[10px] px-2 py-0.5 rounded-full ${isSelected ? 'bg-blue-600 text-white font-semibold' : 'bg-white text-slate-500 border border-slate-200'}">${pageRange}</span>
+                        </div>
+                    `;
+                    const cb = row.querySelector('input[type="checkbox"]');
+                    cb.onchange = () => toggleCourseSelection(c.uniqueId);
+                }
                 el.courseList.appendChild(row);
-            }
+            });
         }
 
         function toggleCourseSelection(uniqueId) {
@@ -2484,7 +2645,7 @@
 
         function renderSelectedPagesBar() {
             if (el.selectedSummaryPagesInfo) {
-                el.selectedSummaryPagesInfo.textContent = `Toplam ${state.selectedPages.length} soru sayfası`;
+                el.selectedSummaryPagesInfo.textContent = `${state.selectedPages.length} sayfa`;
             }
             el.selectedPagesBar.innerHTML = '';
             if (state.selectedPages.length === 0) {
@@ -3019,12 +3180,39 @@
             }
         });
 
+        function persistDormitoryPreference() {
+            try {
+                sessionStorage.setItem(DORMITORY_SESSION_KEY, state.dormitoryName);
+                if (rememberDormitory) {
+                    localStorage.setItem(DORMITORY_REMEMBER_KEY, '1');
+                    localStorage.setItem(DORMITORY_STORAGE_KEY, state.dormitoryName);
+                } else {
+                    localStorage.removeItem(DORMITORY_REMEMBER_KEY);
+                    localStorage.removeItem(DORMITORY_STORAGE_KEY);
+                }
+            } catch (_) {}
+        }
+
         el.dormitoryInput.addEventListener('input', (e) => {
             state.dormitoryName = e.target.value;
-            try {
-                localStorage.setItem(DORMITORY_STORAGE_KEY, state.dormitoryName);
-            } catch (_) {}
+            if (el.btnClearDormitory) {
+                el.btnClearDormitory.classList.toggle('hidden', !state.dormitoryName.trim());
+            }
+            persistDormitoryPreference();
             if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+        });
+
+        el.btnClearDormitory?.addEventListener('click', () => {
+            state.dormitoryName = '';
+            syncDormitoryUI();
+            persistDormitoryPreference();
+            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+            el.dormitoryInput?.focus();
+        });
+
+        el.chkRememberDormitory?.addEventListener('change', (e) => {
+            rememberDormitory = e.target.checked;
+            persistDormitoryPreference();
         });
 
         el.studentInput.addEventListener('input', (e) => {
@@ -3045,17 +3233,18 @@
             updateSmartAnswerPreview();
         });
 
-        document.getElementById('btn-filter-selected-only').addEventListener('click', (e) => {
-            state.showSelectedOnly = !state.showSelectedOnly;
-            const btn = e.currentTarget;
-            if (state.showSelectedOnly) {
-                btn.className = 'flex-1 text-[11px] py-1.5 px-2 bg-blue-600 text-white border border-blue-600 rounded-lg font-semibold transition';
-                btn.textContent = 'Tüm Dersler';
-            } else {
-                btn.className = 'flex-1 text-[11px] py-1.5 px-2 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 text-slate-700 border border-slate-200 rounded-lg font-medium transition';
-                btn.textContent = 'Sadece Seçililer';
-            }
+        el.tabCoursesAll?.addEventListener('click', () => {
+            if (!state.showSelectedOnly) return;
+            state.showSelectedOnly = false;
             renderCourseList(el.courseSearch.value);
+            renderSelectedCoursesSummary();
+        });
+
+        el.tabCoursesSelected?.addEventListener('click', () => {
+            if (state.showSelectedOnly) return;
+            state.showSelectedOnly = true;
+            renderCourseList(el.courseSearch.value);
+            renderSelectedCoursesSummary();
         });
 
         document.getElementById('btn-copy-selected-list').addEventListener('click', async () => {
@@ -3283,6 +3472,7 @@
             const pctText = document.getElementById('export-percent-text');
 
             const isA5Booklet = true;
+            const includeBookletAnswers = document.getElementById('chk-booklet-include-answers')?.checked ?? false;
             try {
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: 'l', unit: 'pt', format: [842, 595] });
@@ -3298,11 +3488,103 @@
                     doc.addImage(cnv.toDataURL('image/png'), 'PNG', 0, 0, 595, 842, undefined, 'FAST');
                 };
 
+                // A5 kitapçık sonuna eklenecek toner dostu, iri ve okunaklı Cevap Anahtarı sayfa(ları)
+                const createBookletAnswerKeyCanvases = (overrideStudentName) => {
+                    const canvases = [];
+                    const marginX = 32 * scale;
+                    const bottomLimit = pageH - 52 * scale;
+                    const bannerLabel = overrideStudentName
+                        ? `${formatStudentName(overrideStudentName)} - Cevap Anahtarı`
+                        : 'Cevap Anahtarı';
+
+                    const makePage = (isCont) => {
+                        const cnv = document.createElement('canvas');
+                        cnv.width = pageW;
+                        cnv.height = pageH;
+                        const ctx = cnv.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, pageW, pageH);
+                        drawDormitoryHeaderBanner(ctx, pageW, scale, bannerLabel);
+
+                        // Başlık kutusu (toner dostu çift çizgili)
+                        const headY = 48 * scale;
+                        const headH = 34 * scale;
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineWidth = 1.4 * scale;
+                        ctx.strokeRect(marginX, headY, pageW - marginX * 2, headH);
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fillRect(marginX, headY, 4 * scale, headH);
+
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'middle';
+                        ctx.font = `800 ${Math.round(13.5 * scale)}px Inter, sans-serif`;
+                        ctx.fillText(
+                            isCont ? 'CEVAP ANAHTARI (Devam)' : `${getFormattedExamDate()} TARİHLİ DENEME — CEVAP ANAHTARI`,
+                            marginX + 12 * scale,
+                            headY + headH / 2
+                        );
+
+                        // Alt bilgi
+                        ctx.fillStyle = '#64748b';
+                        ctx.textAlign = 'center';
+                        ctx.font = `600 ${Math.round(8.5 * scale)}px Inter, sans-serif`;
+                        ctx.fillText('Sınav bitiminde cevaplarınızı kontrol etmek için hazırlanmıştır • Selçuklu Akademi', pageW / 2, pageH - 22 * scale);
+
+                        return { cnv, ctx, curY: headY + headH + 18 * scale };
+                    };
+
+                    let current = makePage(false);
+                    const boxW = pageW - marginX * 2;
+                    const rowH = 44 * scale;
+
+                    for (let idx = 0; idx < selectedCourses.length; idx++) {
+                        const c = selectedCourses[idx];
+                        if (current.curY + rowH > bottomLimit) {
+                            canvases.push(current.cnv);
+                            current = makePage(true);
+                        }
+                        const ctx = current.ctx;
+                        const y = current.curY;
+
+                        ctx.strokeStyle = '#cbd5e1';
+                        ctx.lineWidth = 0.9 * scale;
+                        ctx.strokeRect(marginX, y, boxW, rowH - 6 * scale);
+
+                        ctx.fillStyle = '#0f172a';
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'top';
+                        ctx.font = `800 ${Math.round(11 * scale)}px Inter, sans-serif`;
+                        ctx.fillText(`${idx + 1}. ${c.fullTitle}`, marginX + 10 * scale, y + 6 * scale);
+
+                        ctx.font = `700 ${Math.round(11.5 * scale)}px Inter, sans-serif`;
+                        if (c.answers && c.answers.length > 0) {
+                            const ansLine = c.answers.map(a => `${a.q}-${a.ans}`).join('    ');
+                            ctx.fillStyle = '#1e293b';
+                            ctx.fillText(ansLine, marginX + 10 * scale, y + 22 * scale);
+                        } else {
+                            ctx.fillStyle = '#64748b';
+                            ctx.font = `600 ${Math.round(10 * scale)}px Inter, sans-serif`;
+                            ctx.fillText('Cevap anahtarı otomatik ayrıştırılamadı.', marginX + 10 * scale, y + 22 * scale);
+                        }
+                        current.curY += rowH;
+                    }
+
+                    canvases.push(current.cnv);
+                    return canvases;
+                };
+
                 // Bir öğrencinin A4 sayfalarını kendi içinde 4'ün katına tamamlayıp Yatay A4 (842x595) A5 Katlamalı Kitapçık dizer
-                const addStudentAsA5Booklet = (studentCanvases, stNameForScratch) => {
+                const addStudentAsA5Booklet = (studentCanvases, stNameForScratch, tailAnswerCanvases = []) => {
                     const pages = [...studentCanvases];
-                    while (pages.length % 4 !== 0) {
+                    const totalWithTail = pages.length + tailAnswerCanvases.length;
+                    const targetMultiple = Math.ceil(totalWithTail / 4) * 4;
+                    const scratchNeeded = targetMultiple - totalWithTail;
+                    for (let k = 0; k < scratchNeeded; k++) {
                         pages.push(createScratchPageCanvas(stNameForScratch));
+                    }
+                    // Cevap anahtarı seçiliyse her zaman kitapçığın en son sayfasına (arka kapağa) yerleşir
+                    for (const ansCnv of tailAnswerCanvases) {
+                        pages.push(ansCnv);
                     }
                     const N = pages.length;
                     const halfW = 421; // 842 / 2
@@ -3376,26 +3658,34 @@
                         const stName = state.batchStudents[sIdx];
                         const coverPage = createBookletCoverCanvas(scale, stName, selectedCourses);
                         const stPages = [coverPage, ...cleanedQuestionCanvases.map(item => renderQuestionPageToA4(item.canvas, scale, stName))];
-                        addStudentAsA5Booklet(stPages, stName);
+                        const tailAnswers = includeBookletAnswers ? createBookletAnswerKeyCanvases(stName) : [];
+                        addStudentAsA5Booklet(stPages, stName, tailAnswers);
                     }
                 } else {
                     const headerName = isBatchMode ? '' : state.studentName;
                     const coverPage = createBookletCoverCanvas(scale, headerName, selectedCourses);
                     const stPages = [coverPage, ...cleanedQuestionCanvases.map(item => renderQuestionPageToA4(item.canvas, scale, headerName))];
-                    addStudentAsA5Booklet(stPages, headerName);
+                    const tailAnswers = includeBookletAnswers ? createBookletAnswerKeyCanvases(headerName) : [];
+                    addStudentAsA5Booklet(stPages, headerName, tailAnswers);
                 }
 
                 const sanitize = (s) => s.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
                 const dormClean = (state.dormitoryName || 'AOL').trim();
                 const stFmt = formatStudentName(state.studentName);
                 const dStr = getFormattedExamDate();
+                const ansTag = includeBookletAnswers ? 'Cevaplı, ' : '';
                 const outName = isBatchMode
-                    ? sanitize(`${dStr} - ${dormClean} - A5 Kitapçık (${batchExportMode === 'full' ? state.batchStudents.length + ' Talebe, ' : ''}${selectedCourses.length} Ders).pdf`)
-                    : sanitize(`${dStr} - ${stFmt || dormClean} - A5 Kitapçık (${selectedCourses.length} Ders).pdf`);
+                    ? sanitize(`${dStr} - ${dormClean} - A5 Kitapçık (${ansTag}${batchExportMode === 'full' ? state.batchStudents.length + ' Talebe, ' : ''}${selectedCourses.length} Ders).pdf`)
+                    : sanitize(`${dStr} - ${stFmt || dormClean} - A5 Kitapçık (${ansTag}${selectedCourses.length} Ders).pdf`);
 
                 doc.save(outName);
                 markDownloaded('questions');
-                showToast('Tarihli Kapaklı A5 Katlamalı Kitapçık indirildi! Yazıcıdan "Önlü-Arkalı (Kısa Kenardan Çevir)" seçerek basabilirsiniz.', 'success');
+                showToast(
+                    includeBookletAnswers
+                        ? 'Cevap Anahtarlı A5 Katlamalı Kitapçık indirildi! Cevap anahtarı en arka sayfaya yerleştirildi.'
+                        : 'Tarihli Kapaklı A5 Katlamalı Kitapçık indirildi! Yazıcıdan "Önlü-Arkalı (Kısa Kenardan Çevir)" seçerek basabilirsiniz.',
+                    'success'
+                );
             } catch (err) {
                 console.error(err);
                 showToast('Soru kitapçığı oluşturulurken hata: ' + err.message, 'error');
