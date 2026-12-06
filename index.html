@@ -5,6 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Selçuklu Akademi | AÖL Sınav Atölyesi</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cg transform='translate(4,4)' fill='%23ffffff'%3E%3Crect x='2' y='7' width='2' height='14'/%3E%3Cpolygon points='1.8,7 3,3.5 4.2,7'/%3E%3Crect x='20' y='7' width='2' height='14'/%3E%3Cpolygon points='19.8,7 21,3.5 22.2,7'/%3E%3Cpath d='M6.5 14a5.5 5.5 0 0 1 11 0z'/%3E%3Crect x='11.4' y='4.5' width='1.2' height='4.2'/%3E%3Crect x='5.5' y='14' width='13' height='7' rx='0.5'/%3E%3C/g%3E%3C/svg%3E">
+
+    <!-- Google Analytics 4 (Anonim Trafik & Kullanım İstatistikleri) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QJLX2L0D28"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-QJLX2L0D28', { anonymize_ip: true });
+        function trackEvent(eventName, params = {}) {
+            try {
+                if (typeof window.gtag === 'function') {
+                    window.gtag('event', eventName, params);
+                }
+            } catch (_) {}
+        }
+    </script>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -2339,6 +2355,11 @@
                 } else {
                     showToast('Ders kodu otomatik tespit edilemedi, manuel sayfa seçebilirsiniz.', 'warning');
                 }
+                trackEvent('pdf_yuklendi', {
+                    pdf_sayisi: files.length,
+                    ders_sayisi: state.courses.length,
+                    ekleme_modu: appendMode ? 'ekle' : 'yeni'
+                });
             } catch (err) {
                 console.error(err);
                 showToast('PDF okunurken hata oluştu: ' + err.message, 'error');
@@ -4236,6 +4257,11 @@
 
                 doc.save(outName);
                 markDownloaded('optic');
+                trackEvent('optik_a4_indirildi', {
+                    ders_sayisi: selectedCourses.length,
+                    talebe_sayisi: studentList.length,
+                    toplu_mod: isBatchMode ? 'evet' : 'hayir'
+                });
                 showToast(`${studentList.length} adet A4 Optik Form başarıyla indirildi!`, 'success');
             } catch (err) {
                 console.error(err);
@@ -4386,6 +4412,13 @@
 
                 doc.save(outName);
                 markDownloaded('questions');
+                trackEvent('kitapcik_a5_indirildi', {
+                    ders_sayisi: selectedCourses.length,
+                    sayfa_sayisi: state.selectedPages.length,
+                    talebe_sayisi: isBatchMode ? state.batchStudents.length : 1,
+                    cevap_ekli: includeBookletAnswers ? 'evet' : 'hayir',
+                    toplu_mod: isBatchMode ? 'evet' : 'hayir'
+                });
                 showToast(
                     includeBookletAnswers
                         ? 'Cevap Anahtarlı A5 Katlamalı Kitapçık indirildi! Cevap anahtarı en arka sayfaya yerleştirildi.'
@@ -4492,6 +4525,10 @@
                 : `${dStrAns} - ${dormClean} - Cevap Anahtarı (${selectedCourses.length} Ders).pdf`;
             doc.save(sanitize(ansOutName));
             markDownloaded('answers');
+            trackEvent('cevap_a4_indirildi', {
+                ders_sayisi: selectedCourses.length,
+                cozumlu_optik_ekli: includeFilledOptic ? 'evet' : 'hayir'
+            });
             showToast('Cevap Anahtarı PDF olarak indirildi!', 'success');
         }
 
@@ -7535,6 +7572,9 @@
 
             displayStudentRecordInCard(record);
             renderStudentTabsBar();
+            trackEvent('optik_okuyucu_okutuldu', {
+                ders_sayisi: record.totalCourses
+            });
         }
 
         // Karne & Sınıf Sıralaması Buton Olayları
