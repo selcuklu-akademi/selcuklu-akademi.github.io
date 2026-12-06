@@ -97,13 +97,16 @@
             cursor: ew-resize;
             z-index: 20;
         }
+        summary::-webkit-details-marker {
+            display: none;
+        }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
 
-    <!-- Üst Bilgi Çubuğu (Sade & Taşmayan Düzen) -->
+    <!-- Üst Bilgi Çubuğu (Tek Satır Sade & Taşmayan Düzen) -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="bg-blue-600 text-white p-2 rounded-xl shadow-xs shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -120,7 +123,7 @@
                     <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight whitespace-nowrap">
                         Selçuklu Akademi <span class="text-blue-600 font-semibold">| AÖL Sınav Atölyesi</span>
                     </h1>
-                    <p class="text-[11px] text-slate-500 truncate">Fî Sebîlillâh Eğitim Hizmeti • Biyoloji • Kimya • Fizik ve Tüm Dersler</p>
+                    <p class="text-[11px] text-slate-500 truncate">Fî Sebîlillâh Eğitim Hizmeti • Tüm Dersler</p>
                 </div>
             </div>
 
@@ -133,15 +136,11 @@
                 <button id="tab-optic-reader" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap transition">
                     <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
                     <span>Optik Okuyucu</span>
-                    <span class="text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full font-bold">YENİ</span>
                 </button>
             </div>
 
             <!-- Sağ Aksiyonlar -->
             <div class="flex items-center gap-2 shrink-0">
-                <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200 font-medium whitespace-nowrap">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Çevrimdışı
-                </span>
                 <button id="btn-add-more-pdf" class="hidden text-xs font-medium text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg border border-blue-200 transition flex items-center gap-1.5 whitespace-nowrap">
                     <i data-lucide="file-plus" class="w-3.5 h-3.5"></i> PDF Ekle
                 </button>
@@ -205,14 +204,15 @@
         </div>
 
         <!-- BÖLÜM 2: SADE ÇALIŞMA STÜDYOSU -->
-        <div id="workspace-section" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div id="workspace-section" class="hidden grid grid-cols-1 md:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[390px_minmax(0,1fr)] gap-5 items-start">
             
-            <!-- SOL PANEL: Kontroller (4 Kolon - Bağımsız Kaydırmalı) -->
-            <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1.5 overscroll-contain">
+            <!-- SOL PANEL: Sabit Genişlikli Kenar Çubuğu (Çakışmayan Sabit Alt İndirme Çubuğu) -->
+            <div class="w-full max-w-2xl mx-auto md:max-w-none flex flex-col md:sticky md:top-[64px] md:h-[calc(100vh-5rem)]">
+              <div class="flex-1 md:overflow-y-auto space-y-3.5 md:pr-1 overscroll-contain pb-2">
                 
                 <!-- 0. Yurt & Talebe Bilgisi Kartı -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-3.5 bg-blue-600 text-white flex items-center justify-between">
+                    <div class="px-3.5 py-2.5 bg-blue-600 text-white flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <rect x="2" y="7" width="2" height="14"/>
@@ -227,38 +227,38 @@
                         </div>
                         <span class="text-[10px] bg-white/20 text-white px-2 py-0.5 rounded-full font-medium">PDF Başlığı</span>
                     </div>
-                    <div class="p-4 space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                            <div class="sm:col-span-7">
+                    <div class="p-3.5 space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_136px] gap-2">
+                            <div class="min-w-0">
                                 <label for="dormitory-input" class="block text-xs font-medium text-slate-600 mb-1">
                                     Yurt / Kurum Adı:
                                 </label>
                                 <div class="relative">
-                                    <svg class="w-4 h-4 text-blue-600 absolute left-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <rect x="2.2" y="7.5" width="2.2" height="13.5"/>
-                                        <polygon points="1.8,7.5 3.3,3.5 4.8,7.5"/>
-                                        <rect x="19.6" y="7.5" width="2.2" height="13.5"/>
-                                        <polygon points="19.2,7.5 20.7,3.5 22.2,7.5"/>
-                                        <path d="M6.8 14a5.2 5.2 0 0 1 10.4 0"/>
-                                        <line x1="12" y1="8.8" x2="12" y2="4.5"/>
-                                        <rect x="5.8" y="14" width="12.4" height="7" rx="0.5"/>
+                                    <svg class="w-4 h-4 text-blue-600 absolute left-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <rect x="2" y="7" width="2" height="14"/>
+                                        <polygon points="1.8,7 3,3.5 4.2,7"/>
+                                        <rect x="20" y="7" width="2" height="14"/>
+                                        <polygon points="19.8,7 21,3.5 22.2,7"/>
+                                        <path d="M6.5 14a5.5 5.5 0 0 1 11 0z"/>
+                                        <rect x="11.4" y="4.5" width="1.2" height="4.2"/>
+                                        <rect x="5.5" y="14" width="13" height="7" rx="0.5"/>
                                     </svg>
                                     <input type="text" id="dormitory-input" value="" placeholder="Örn: Kurum veya Yurt Adı"
                                            class="w-full pl-8 pr-7 py-2 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white uppercase transition">
                                     <button type="button" id="btn-clear-dormitory" title="Kurum adını temizle"
                                             class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-200 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center text-[11px] font-bold leading-none transition">×</button>
                                 </div>
-                                <label class="inline-flex items-center gap-1.5 mt-1.5 text-[10.5px] text-slate-500 cursor-pointer select-none">
+                                <label class="inline-flex items-center gap-1.5 mt-1 text-[10.5px] text-slate-500 cursor-pointer select-none">
                                     <input type="checkbox" id="chk-remember-dormitory" class="w-3 h-3 accent-blue-600 rounded">
                                     <span>Bu cihazda hatırla</span>
                                 </label>
                             </div>
-                            <div class="sm:col-span-5">
+                            <div>
                                 <label for="exam-date-input" class="block text-xs font-medium text-slate-600 mb-1">
                                     Deneme Tarihi:
                                 </label>
                                 <input type="date" id="exam-date-input"
-                                       class="w-full px-2.5 py-2 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                                       class="w-full px-2 py-2 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition">
                             </div>
                         </div>
 
@@ -276,10 +276,10 @@
                             <div class="relative">
                                 <i data-lucide="user" class="w-4 h-4 text-blue-600 absolute left-3 top-1/2 -translate-y-1/2"></i>
                                 <input type="text" id="student-input" value="" placeholder="Örn: Ali YILDIZ"
-                                       class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                                       class="w-full pl-9 pr-3 py-1.5 text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition">
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-1.5 leading-snug">
-                                Başlığa <strong>(Ali YILDIZ)</strong> şeklinde eklenir ve PDF dosya adı otomatik buna göre verilir.
+                            <p class="text-[10.5px] text-slate-500 mt-1 truncate">
+                                Başlığa <strong>(Ali YILDIZ)</strong> olarak eklenir ve PDF adına yansır.
                             </p>
                         </div>
 
@@ -350,10 +350,12 @@
                         </div>
 
                         <div class="flex items-center gap-1.5">
-                            <div class="relative flex-1">
+                            <div class="relative flex-1 min-w-0">
                                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
                                 <input type="text" id="course-search" placeholder="Ders adı veya kodu ara (örn: Biyoloji, 441)..." 
-                                       class="w-full pl-8 pr-2.5 py-1.5 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                                       class="w-full pl-8 pr-7 py-1.5 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition">
+                                <button type="button" id="btn-clear-course-search" title="Aramayı temizle"
+                                        class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-[11px] font-bold leading-none transition">×</button>
                             </div>
                             <button type="button" id="btn-select-all-courses" title="Tüm dersleri seç" class="text-[11px] py-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg font-medium whitespace-nowrap transition">
                                 Tümü
@@ -363,17 +365,33 @@
                             </button>
                         </div>
 
-                        <!-- Kompakt Seçili Dersler Şeridi (Sadece Tüm Dersler modunda ve seçim varken görünür) -->
-                        <div id="selected-compact-bar" class="hidden p-2 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
-                            <div class="flex items-center justify-between text-[11px]">
-                                <span id="selected-summary-title" class="font-bold text-emerald-900 truncate">Seçili Dersler</span>
-                                <span id="selected-summary-pages-info" class="text-emerald-700 font-semibold shrink-0">0 sayfa</span>
-                            </div>
-                            <div id="selected-compact-chips" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto pr-0.5"></div>
-                        </div>
+                        <!-- Ders Listesi -->
+                        <div id="course-list" class="max-h-80 overflow-y-auto space-y-1.5 pr-1"></div>
 
+                        <!-- İnce Alt Özet Çubuğu -->
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                            <span id="selected-summary-title" class="font-semibold text-slate-600 truncate">Henüz ders seçilmedi</span>
+                            <span id="selected-summary-pages-info" class="font-semibold text-blue-700 shrink-0">0 sayfa</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Gelişmiş Baskı, Filigran & Temizlik Ayarları (Varsayılan Kapalı Akordeon) -->
+                <details id="advanced-settings-accordion" class="group bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <summary class="list-none cursor-pointer px-3.5 py-3 bg-slate-50 hover:bg-slate-100/80 flex items-center justify-between gap-2 select-none transition">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                            <div class="min-w-0">
+                                <h2 class="font-bold text-xs text-slate-800 truncate">Baskı, Filigran & Temizlik Ayarları</h2>
+                                <p id="advanced-summary-pill" class="text-[10.5px] text-slate-500 truncate">Akıllı Kesim Açık • 300 DPI • Netlik %120</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 group-open:rotate-180"></i>
+                    </summary>
+
+                    <div class="p-3.5 border-t border-slate-200 space-y-3.5">
                         <!-- İlgisiz Soruları Otomatik Maskeleme Anahtarı -->
-                        <div class="p-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+                        <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 flex items-center justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="text-[11.5px] font-bold text-amber-900 flex items-center gap-1">
                                     <i data-lucide="scissors" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
@@ -387,22 +405,6 @@
                             </label>
                         </div>
 
-                        <!-- Ders Listesi -->
-                        <div id="course-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-1"></div>
-                    </div>
-                </div>
-
-                <!-- 3. Filigran ve Metin Netleştirme Ayarları -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="wand-2" class="w-4 h-4 text-blue-600"></i>
-                            <h2 class="font-bold text-xs sm:text-sm text-slate-800">2. Filigran & Netlik Ayarı</h2>
-                        </div>
-                        <button id="btn-reset-filters" class="text-xs font-medium text-blue-600 hover:underline">Varsayılan</button>
-                    </div>
-
-                    <div class="p-4 space-y-4">
                         <div id="red-threshold-control-wrap" class="transition-opacity">
                             <div class="flex items-center justify-between text-xs mb-1 gap-1.5">
                                 <span class="font-medium text-slate-700">Kırmızı/Pembe Silme Gücü</span>
@@ -412,7 +414,7 @@
                                 </div>
                             </div>
                             <input type="range" id="slider-red-threshold" min="5" max="50" value="22" class="w-full accent-blue-600 cursor-pointer">
-                            <p id="red-threshold-hint" class="text-[11px] text-slate-500 mt-0.5">Katmansız/taranmış PDF'lerde yedek olarak çalışır (varsayılan: 22).</p>
+                            <p id="red-threshold-hint" class="text-[10.5px] text-slate-500 mt-0.5">Katmansız/taranmış PDF'lerde yedek olarak çalışır (varsayılan: 22).</p>
                         </div>
 
                         <div>
@@ -435,13 +437,18 @@
                                 <option value="3.0" selected>3.0x (300 DPI - Kayıpsız PNG, Maksimum Netlik)</option>
                             </select>
                         </div>
-                    </div>
-                </div>
 
-                <!-- SADELEŞTİRİLMİŞ İNDİRME PANELİ (Sol Panel Altına Sabit) -->
-                <div class="sticky bottom-0 pt-2 pb-1 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc] to-transparent z-10 space-y-2">
+                        <div class="pt-1 flex justify-end">
+                            <button type="button" id="btn-reset-filters" class="text-[11px] font-semibold text-blue-600 hover:underline">Ayarları Varsayılana Döndür</button>
+                        </div>
+                    </div>
+                </details>
+              </div>
+
+                <!-- SADELEŞTİRİLMİŞ İNDİRME PANELİ (Çakışmayan Sabit Alt Bölüm) -->
+                <div class="shrink-0 pt-2.5 mt-1 border-t border-slate-200/90 bg-[#f8fafc] space-y-2">
                     <!-- 1 Ana Buton: 3'lü Paket -->
-                    <button id="btn-export-all-3pack" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+                    <button id="btn-export-all-3pack" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2 text-xs sm:text-sm">
                         <i data-lucide="package-check" class="w-4 h-4"></i>
                         <span id="export-pack-btn-text">Sınav Paketini İndir (3 Ayrı PDF)</span>
                     </button>
@@ -465,7 +472,7 @@
                         </button>
                     </div>
 
-                    <div class="space-y-1 px-1 text-[10.5px] text-slate-600">
+                    <div class="space-y-1 px-0.5 text-[10.5px] text-slate-600">
                         <div class="flex items-center justify-between gap-2">
                             <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-blue-800">
                                 <input type="checkbox" id="chk-booklet-include-answers" class="w-3.5 h-3.5 accent-blue-600 rounded">
@@ -481,36 +488,13 @@
                 </div>
             </div>
 
-            <!-- SAĞ PANEL: Canlı Önizleme (8 Kolon) -->
-            <div class="lg:col-span-8 flex flex-col gap-5">
+            <!-- SAĞ PANEL: Birleştirilmiş Canlı Önizleme & Sayfa Şeridi -->
+            <div class="min-w-0 flex flex-col gap-4">
                 
-                <!-- Seçilen Sayfalar Şeridi -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div>
-                            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
-                                <i data-lucide="layers" class="w-4 h-4 text-blue-600"></i>
-                                Yeni PDF'e Dahil Edilecek Sayfalar
-                            </h3>
-                            <p class="text-xs text-slate-500">Önizlemek için sayfaya tıklayın veya sağdan manuel sayfa numarası ekleyin.</p>
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            <input type="number" id="manual-page-input" min="1" placeholder="Sayfa No" class="w-24 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500">
-                            <button id="btn-add-manual-page" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ekle
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="selected-pages-bar" class="flex flex-wrap gap-2 min-h-[38px] p-2 bg-slate-50 rounded-xl border border-slate-200">
-                        <span class="text-xs text-slate-400 self-center px-2">Henüz ders veya sayfa seçilmedi...</span>
-                    </div>
-                </div>
-
-                <!-- Canlı Filigran Temizleme Önizleme Alanı -->
+                <!-- Canlı Filigran Temizleme Önizleme Kartı (Sayfa Şeridi Dahil) -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                    <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <!-- Üst Önizleme Araç Çubuğu -->
+                    <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200" id="preview-page-label">
                                 Sayfa Önizleme: -
@@ -527,19 +511,39 @@
 
                         <!-- Görünüm Modu Seçici -->
                         <div class="flex items-center bg-slate-200/70 p-1 rounded-xl text-xs font-medium">
-                            <button id="mode-clean" class="px-3 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition">Temizlenmiş</button>
-                            <button id="mode-split" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Karşılaştır</button>
-                            <button id="mode-original" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Orijinal</button>
+                            <button id="mode-clean" class="px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition">Temizlenmiş</button>
+                            <button id="mode-split" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Karşılaştır</button>
+                            <button id="mode-original" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Orijinal</button>
                         </div>
 
                         <!-- Yakınlaştırma -->
-                        <div class="flex items-center gap-1.5">
-                            <button id="btn-zoom-out" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600">
+                        <div class="flex items-center gap-1">
+                            <button id="btn-zoom-out" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600" title="Uzaklaştır">
                                 <i data-lucide="zoom-out" class="w-4 h-4"></i>
                             </button>
-                            <span id="zoom-level" class="text-xs font-semibold text-slate-600 w-11 text-center">100%</span>
-                            <button id="btn-zoom-in" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600">
+                            <span id="zoom-level" class="text-xs font-semibold text-slate-600 w-10 text-center">100%</span>
+                            <button id="btn-zoom-in" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600" title="Yakınlaştır">
                                 <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Birleştirilmiş Kompakt Sayfa Şeridi + Manuel Sayfa Ekleme -->
+                    <div class="px-3.5 py-2 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1 shrink-0" title="Yeni PDF'e dahil edilecek sayfalar">
+                                <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600"></i>
+                                <span>Sayfalar:</span>
+                            </span>
+                            <div id="selected-pages-bar" class="flex flex-wrap gap-1.5 min-h-[26px] items-center">
+                                <span class="text-xs text-slate-400">Henüz ders veya sayfa seçilmedi...</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <input type="number" id="manual-page-input" min="1" placeholder="Sayfa No" class="w-20 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-blue-500">
+                            <button id="btn-add-manual-page" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg font-medium transition flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ekle
                             </button>
                         </div>
                     </div>
@@ -592,17 +596,17 @@
         </div>
 
         <!-- BÖLÜM 3: OPTİK OKUYUCU (FOTOĞRAFTAN PUAN HESAPLAMA) -->
-        <div id="omr-section" class="hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- SOL: Fotoğraf Yükleme & Ayarlar (4 Kolon - Bağımsız Kaydırmalı) -->
-                <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1.5 overscroll-contain">
+        <div id="omr-section" class="hidden space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[390px_minmax(0,1fr)] gap-5 items-start">
+                <!-- SOL: Sabit Genişlikli Kenar Çubuğu (Çakışmayan Alt Buton) -->
+                <div class="w-full max-w-2xl mx-auto md:max-w-none flex flex-col md:sticky md:top-[64px] md:h-[calc(100vh-5rem)]">
+                  <div class="flex-1 md:overflow-y-auto space-y-4 md:pr-1 overscroll-contain pb-2">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="p-3.5 bg-emerald-600 text-white flex items-center justify-between">
+                        <div class="px-3.5 py-2.5 bg-emerald-600 text-white flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <i data-lucide="camera" class="w-4 h-4"></i>
                                 <h2 class="font-bold text-xs sm:text-sm">1. Dolu Form Fotoğrafı Yükle</h2>
                             </div>
-                            <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-medium">Çevrimdışı</span>
                         </div>
                         <div id="omr-drop-zone" class="p-4 space-y-3 transition-all border-2 border-dashed border-transparent rounded-b-2xl">
                             <input type="file" id="omr-file-input" accept="image/*" multiple class="hidden">
@@ -658,17 +662,18 @@
                         </div>
                     </div>
 
-                    <!-- FORMU OKU BUTONU (Sol Panel Altına Sabit - Sınav Hazırla ile aynı tasarım) -->
-                    <div class="sticky bottom-0 pt-2 pb-1 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc] to-transparent z-10">
-                        <button id="btn-omr-scan" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-5 rounded-2xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2.5 text-sm disabled:opacity-40" disabled>
+                  </div>
+                    <!-- FORMU OKU BUTONU (Çakışmayan Sabit Alt Bölüm) -->
+                    <div class="shrink-0 pt-2.5 mt-1 border-t border-slate-200/90 bg-[#f8fafc]">
+                        <button id="btn-omr-scan" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2 text-sm disabled:opacity-40" disabled>
                             <i data-lucide="scan-line" class="w-5 h-5"></i>
                             <span>Formu Oku ve Puanla</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- SAĞ: Köşe Hizalama & Sonuç Ekranı (8 Kolon) -->
-                <div class="lg:col-span-8 space-y-5">
+                <!-- SAĞ: Köşe Hizalama & Sonuç Ekranı -->
+                <div class="min-w-0 space-y-5">
                     <!-- Fotoğraf & 4 Köşe Hizalama Alanı -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -931,15 +936,15 @@
             studentInput: document.getElementById('student-input'),
             courseList: document.getElementById('course-list'),
             courseSearch: document.getElementById('course-search'),
+            btnClearCourseSearch: document.getElementById('btn-clear-course-search'),
             courseCountBadge: document.getElementById('course-count-badge'),
             tabCoursesAll: document.getElementById('tab-courses-all'),
             tabCoursesSelected: document.getElementById('tab-courses-selected'),
             tabAllCount: document.getElementById('tab-all-count'),
             tabSelectedCount: document.getElementById('tab-selected-count'),
-            selectedCompactBar: document.getElementById('selected-compact-bar'),
-            selectedCompactChips: document.getElementById('selected-compact-chips'),
             selectedSummaryTitle: document.getElementById('selected-summary-title'),
             selectedSummaryPagesInfo: document.getElementById('selected-summary-pages-info'),
+            advancedSummaryPill: document.getElementById('advanced-summary-pill'),
             selectedPagesBar: document.getElementById('selected-pages-bar'),
             previewPlaceholder: document.getElementById('preview-placeholder'),
             canvasWrapper: document.getElementById('canvas-wrapper'),
@@ -1398,7 +1403,48 @@
             return placedIds;
         }
 
-        function drawOttomanMosqueEmblem(ctx, x, y, size) {
+        function drawOttomanMosqueEmblem(ctx, x, y, size, opts = {}) {
+            // Büyük kapak amblemi için toner dostu içi boş çizgi (outline: true),
+            // küçük sayfa üst şeridi ikonu için klasik net dolu silüet (outline: false)
+            if (!opts.outline) {
+                ctx.save();
+                ctx.strokeStyle = '#0f172a';
+                ctx.fillStyle = '#0f172a';
+                ctx.lineWidth = Math.max(1, size * 0.07);
+
+                ctx.beginPath();
+                ctx.arc(x + size * 0.5, y + size * 0.62, size * 0.26, Math.PI, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(x + size * 0.5, y + size * 0.36);
+                ctx.lineTo(x + size * 0.5, y + size * 0.16);
+                ctx.stroke();
+
+                ctx.fillRect(x + size * 0.22, y + size * 0.62, size * 0.56, size * 0.28);
+
+                ctx.fillRect(x + size * 0.08, y + size * 0.28, size * 0.08, size * 0.62);
+                ctx.fillRect(x + size * 0.84, y + size * 0.28, size * 0.08, size * 0.62);
+
+                ctx.beginPath();
+                ctx.moveTo(x + size * 0.07, y + size * 0.28);
+                ctx.lineTo(x + size * 0.12, y + size * 0.14);
+                ctx.lineTo(x + size * 0.17, y + size * 0.28);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(x + size * 0.83, y + size * 0.28);
+                ctx.lineTo(x + size * 0.88, y + size * 0.14);
+                ctx.lineTo(x + size * 0.93, y + size * 0.28);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.restore();
+                return;
+            }
+
             // Toner/mürekkep dostu içi boş, net siyah çizgili (outline) Osmanlı cami amblemi
             ctx.save();
             ctx.strokeStyle = '#0f172a';
@@ -1424,12 +1470,10 @@
             ctx.fill();
             ctx.stroke();
 
-            if (size >= 24) {
-                ctx.beginPath();
-                ctx.moveTo(lmx - size * 0.02, y + size * 0.44);
-                ctx.lineTo(lmx + mW + size * 0.02, y + size * 0.44);
-                ctx.stroke();
-            }
+            ctx.beginPath();
+            ctx.moveTo(lmx - size * 0.02, y + size * 0.44);
+            ctx.lineTo(lmx + mW + size * 0.02, y + size * 0.44);
+            ctx.stroke();
 
             // Sağ Minare (gövde + şerefe + külah)
             const rmx = x + size * 0.91 - mW;
@@ -1446,12 +1490,10 @@
             ctx.fill();
             ctx.stroke();
 
-            if (size >= 24) {
-                ctx.beginPath();
-                ctx.moveTo(rmx - size * 0.02, y + size * 0.44);
-                ctx.lineTo(rmx + mW + size * 0.02, y + size * 0.44);
-                ctx.stroke();
-            }
+            ctx.beginPath();
+            ctx.moveTo(rmx - size * 0.02, y + size * 0.44);
+            ctx.lineTo(rmx + mW + size * 0.02, y + size * 0.44);
+            ctx.stroke();
 
             // Orta Kubbe (içi beyaz, dış hat çizgili) + Alem
             ctx.beginPath();
@@ -1465,12 +1507,10 @@
             ctx.lineTo(x + size * 0.5, y + size * 0.17);
             ctx.stroke();
 
-            if (size >= 24) {
-                ctx.beginPath();
-                ctx.arc(x + size * 0.5, y + size * 0.23, size * 0.024, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-            }
+            ctx.beginPath();
+            ctx.arc(x + size * 0.5, y + size * 0.23, size * 0.024, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
 
             // Ana Gövde (içi beyaz, çerçeveli)
             ctx.beginPath();
@@ -1478,19 +1518,17 @@
             ctx.fill();
             ctx.stroke();
 
-            // Büyük boyda ortada zarif kemerli kapı çizgisi
-            if (size >= 24) {
-                const dw = size * 0.13;
-                const dh = size * 0.16;
-                const dx = x + size * 0.5 - dw / 2;
-                const dy = y + size * 0.90;
-                ctx.beginPath();
-                ctx.moveTo(dx, dy);
-                ctx.lineTo(dx, dy - dh * 0.55);
-                ctx.arc(x + size * 0.5, dy - dh * 0.55, dw / 2, Math.PI, 0);
-                ctx.lineTo(dx + dw, dy);
-                ctx.stroke();
-            }
+            // Ortada zarif kemerli kapı çizgisi
+            const dw = size * 0.13;
+            const dh = size * 0.16;
+            const dx = x + size * 0.5 - dw / 2;
+            const dy = y + size * 0.90;
+            ctx.beginPath();
+            ctx.moveTo(dx, dy);
+            ctx.lineTo(dx, dy - dh * 0.55);
+            ctx.arc(x + size * 0.5, dy - dh * 0.55, dw / 2, Math.PI, 0);
+            ctx.lineTo(dx + dw, dy);
+            ctx.stroke();
 
             ctx.restore();
         }
@@ -1652,9 +1690,9 @@
             ctx.lineWidth = 0.8 * scale;
             ctx.strokeRect(m + 6 * scale, m + 6 * scale, innerW - 12 * scale, pageH - (m + 6 * scale) * 2);
 
-            // Üst Amblem + Kurum Başlığı
+            // Üst Amblem + Kurum Başlığı (Büyük kapak logosu toner dostu içi boş çizgili)
             const embSize = 54 * scale;
-            drawOttomanMosqueEmblem(ctx, (pageW - embSize) / 2, 64 * scale, embSize);
+            drawOttomanMosqueEmblem(ctx, (pageW - embSize) / 2, 64 * scale, embSize, { outline: true });
 
             ctx.fillStyle = '#0f172a';
             ctx.textAlign = 'center';
@@ -2501,38 +2539,18 @@
                     : 'text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 font-bold';
             }
             if (el.selectedSummaryTitle) {
-                el.selectedSummaryTitle.textContent = studentFormatted
-                    ? `${studentFormatted} • ${selected.length} Ders`
-                    : `${selected.length} Ders Seçili`;
+                if (selected.length === 0) {
+                    el.selectedSummaryTitle.textContent = 'Henüz ders seçilmedi';
+                } else {
+                    el.selectedSummaryTitle.textContent = studentFormatted
+                        ? `${studentFormatted} • ${selected.length} Ders seçili`
+                        : `${selected.length} Ders seçili`;
+                }
             }
             if (el.selectedSummaryPagesInfo) {
                 el.selectedSummaryPagesInfo.textContent = `${state.selectedPages.length} sayfa`;
             }
             syncCourseTabUI();
-
-            if (!el.selectedCompactBar || !el.selectedCompactChips) return;
-
-            // Sadece "Tüm Dersler" sekmesindeyken ve en az 1 ders seçiliyse kompakt etiket şeridini göster (tekrarı önler)
-            if (selected.length === 0 || state.showSelectedOnly) {
-                el.selectedCompactBar.classList.add('hidden');
-                el.selectedCompactChips.innerHTML = '';
-                return;
-            }
-
-            el.selectedCompactBar.classList.remove('hidden');
-            el.selectedCompactChips.innerHTML = '';
-
-            selected.forEach((c, idx) => {
-                const chip = document.createElement('span');
-                chip.className = 'inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded-lg bg-white border border-emerald-200 text-[10.5px] font-semibold text-emerald-950 shadow-2xs';
-                chip.innerHTML = `
-                    <span class="text-emerald-700 font-bold">${idx + 1}.</span>
-                    <span class="truncate max-w-[165px]" title="${c.fullTitle}">${c.fullTitle}</span>
-                    <button type="button" class="text-slate-400 hover:text-rose-600 font-bold leading-none ml-0.5" title="Listeden çıkar">×</button>
-                `;
-                chip.querySelector('button').onclick = () => toggleCourseSelection(c.uniqueId);
-                el.selectedCompactChips.appendChild(chip);
-            });
         }
 
         function renderCourseList(filterText = '') {
@@ -3222,7 +3240,28 @@
             if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
         });
 
-        el.courseSearch.addEventListener('input', (e) => renderCourseList(e.target.value));
+        el.courseSearch.addEventListener('input', (e) => {
+            if (el.btnClearCourseSearch) {
+                el.btnClearCourseSearch.classList.toggle('hidden', !e.target.value);
+            }
+            renderCourseList(e.target.value);
+        });
+
+        el.btnClearCourseSearch?.addEventListener('click', () => {
+            el.courseSearch.value = '';
+            el.btnClearCourseSearch.classList.add('hidden');
+            renderCourseList('');
+            el.courseSearch.focus();
+        });
+
+        function updateAdvancedSummaryPill() {
+            if (!el.advancedSummaryPill) return;
+            const maskText = state.smartMaskEnabled ? 'Akıllı Kesim Açık' : 'Akıllı Kesim Kapalı';
+            const dpiMap = { '1.5': '150 DPI', '2': '200 DPI', '2.5': '250 DPI', '3': '300 DPI' };
+            const dpiText = dpiMap[String(state.exportScale)] || `${state.exportScale}x`;
+            el.advancedSummaryPill.textContent = `${maskText} • ${dpiText} • Netlik %${state.contrast}`;
+        }
+        updateAdvancedSummaryPill();
 
         document.getElementById('btn-select-all-courses').addEventListener('click', () => {
             state.courses.forEach(c => state.selectedCourseCodes.add(c.uniqueId));
@@ -3280,6 +3319,7 @@
 
         document.getElementById('toggle-smart-mask').addEventListener('change', (e) => {
             state.smartMaskEnabled = e.target.checked;
+            updateAdvancedSummaryPill();
             if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
         });
 
@@ -3315,6 +3355,7 @@
         sliderContrast.addEventListener('input', (e) => {
             state.contrast = Number(e.target.value);
             document.getElementById('val-contrast').textContent = `%${state.contrast}`;
+            updateAdvancedSummaryPill();
             if (state.currentPreviewPage) {
                 const isLast = state.selectedPages.length > 0 && state.currentPreviewPage === state.selectedPages[state.selectedPages.length - 1];
                 processPageCanvas(el.canvasOriginal, el.canvasClean, state.currentPreviewPage, 1.5, state.redThreshold, state.contrast, {
@@ -3328,6 +3369,7 @@
             state.exportScale = Number(e.target.value);
             const labels = { '1.5': '1.5x (Standart)', '2': '2.0x (İyi)', '2.5': '2.5x (Yüksek)', '3': '3.0x (300 DPI PNG)' };
             document.getElementById('val-scale').textContent = labels[String(state.exportScale)] || `${state.exportScale}x`;
+            updateAdvancedSummaryPill();
         });
 
         document.getElementById('btn-reset-filters').addEventListener('click', () => {
@@ -3337,6 +3379,7 @@
             sliderContrast.value = 120;
             document.getElementById('val-red-threshold').textContent = '22';
             document.getElementById('val-contrast').textContent = '%120';
+            updateAdvancedSummaryPill();
             if (state.currentPreviewPage) {
                 const isLast = state.selectedPages.length > 0 && state.currentPreviewPage === state.selectedPages[state.selectedPages.length - 1];
                 processPageCanvas(el.canvasOriginal, el.canvasClean, state.currentPreviewPage, 1.5, state.redThreshold, state.contrast, {
