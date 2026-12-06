@@ -100,6 +100,9 @@
         summary::-webkit-details-marker {
             display: none;
         }
+        .thin-x-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
@@ -365,6 +368,9 @@
                             </button>
                         </div>
 
+                        <!-- Çoklu PDF Oturum Filtresi (Sadece 2+ PDF yüklendiğinde görünür) -->
+                        <div id="session-filter-bar" class="hidden flex items-center gap-1 overflow-x-auto thin-x-scroll pb-0.5"></div>
+
                         <!-- Ders Listesi -->
                         <div id="course-list" class="max-h-80 overflow-y-auto space-y-1.5 pr-1"></div>
 
@@ -478,7 +484,7 @@
                                 <input type="checkbox" id="chk-booklet-include-answers" class="w-3.5 h-3.5 accent-blue-600 rounded">
                                 <span>Kitapçık (A5) sonuna cevap anahtarı ekle</span>
                             </label>
-                            <span class="text-blue-700 font-semibold shrink-0">A5 • A4</span>
+                            <span id="booklet-sheet-info" class="text-[10px] text-blue-700 font-semibold shrink-0">A5 • A4</span>
                         </div>
                         <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-500">
                             <input type="checkbox" id="chk-answer-filled-optic" class="w-3.5 h-3.5 accent-slate-800 rounded">
@@ -514,35 +520,36 @@
                             <button id="mode-clean" class="px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition">Temizlenmiş</button>
                             <button id="mode-split" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Karşılaştır</button>
                             <button id="mode-original" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Orijinal</button>
+                            <button id="mode-cover" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition" title="A5 Kitapçık Kapağını Canlı Önizle">Kapak</button>
                         </div>
 
                         <!-- Yakınlaştırma -->
                         <div class="flex items-center gap-1">
-                            <button id="btn-zoom-out" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600" title="Uzaklaştır">
+                            <button id="btn-zoom-out" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600" title="Uzaklaştır (-)">
                                 <i data-lucide="zoom-out" class="w-4 h-4"></i>
                             </button>
                             <span id="zoom-level" class="text-xs font-semibold text-slate-600 w-10 text-center">100%</span>
-                            <button id="btn-zoom-in" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600" title="Yakınlaştır">
+                            <button id="btn-zoom-in" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600" title="Yakınlaştır (+)">
                                 <i data-lucide="zoom-in" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Birleştirilmiş Kompakt Sayfa Şeridi + Manuel Sayfa Ekleme -->
-                    <div class="px-3.5 py-2 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <!-- Sabit Tek Satır Yatay Kaydırmalı Sayfa Şeridi + Manuel Sayfa Ekleme -->
+                    <div class="px-3.5 py-2 bg-white border-b border-slate-200 flex items-center justify-between gap-2.5">
                         <div class="flex items-center gap-2 min-w-0 flex-1">
                             <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1 shrink-0" title="Yeni PDF'e dahil edilecek sayfalar">
                                 <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600"></i>
                                 <span>Sayfalar:</span>
                             </span>
-                            <div id="selected-pages-bar" class="flex flex-wrap gap-1.5 min-h-[26px] items-center">
-                                <span class="text-xs text-slate-400">Henüz ders veya sayfa seçilmedi...</span>
+                            <div id="selected-pages-bar" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto thin-x-scroll min-h-[28px] py-0.5 pr-1 flex-1">
+                                <span class="text-xs text-slate-400 whitespace-nowrap">Henüz ders veya sayfa seçilmedi...</span>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <input type="number" id="manual-page-input" min="1" placeholder="Sayfa No" class="w-20 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:border-blue-500">
-                            <button id="btn-add-manual-page" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg font-medium transition flex items-center gap-1">
+                        <div class="flex items-center gap-1 shrink-0 pl-2 border-l border-slate-200">
+                            <input type="number" id="manual-page-input" min="1" placeholder="No" title="Manuel sayfa numarası (Enter ile ekle)" class="w-14 text-center text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:border-blue-500">
+                            <button id="btn-add-manual-page" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2 py-1 rounded-lg font-medium transition flex items-center gap-0.5 whitespace-nowrap">
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ekle
                             </button>
                         </div>
@@ -888,6 +895,7 @@
             previewMode: 'clean',
             smartMaskEnabled: true,
             showSelectedOnly: false,
+            activeSessionFilter: 'all',
             includeBlankForm: true,
             fillOpticForm: false,
             zoom: 1.0,
@@ -935,6 +943,7 @@
             chkRememberDormitory: document.getElementById('chk-remember-dormitory'),
             studentInput: document.getElementById('student-input'),
             courseList: document.getElementById('course-list'),
+            sessionFilterBar: document.getElementById('session-filter-bar'),
             courseSearch: document.getElementById('course-search'),
             btnClearCourseSearch: document.getElementById('btn-clear-course-search'),
             courseCountBadge: document.getElementById('course-count-badge'),
@@ -945,6 +954,8 @@
             selectedSummaryTitle: document.getElementById('selected-summary-title'),
             selectedSummaryPagesInfo: document.getElementById('selected-summary-pages-info'),
             advancedSummaryPill: document.getElementById('advanced-summary-pill'),
+            bookletSheetInfo: document.getElementById('booklet-sheet-info'),
+            chkBookletIncludeAnswers: document.getElementById('chk-booklet-include-answers'),
             selectedPagesBar: document.getElementById('selected-pages-bar'),
             previewPlaceholder: document.getElementById('preview-placeholder'),
             canvasWrapper: document.getElementById('canvas-wrapper'),
@@ -2057,6 +2068,7 @@
                 state.answerPages = [];
                 state.selectedCourseCodes.clear();
                 state.selectedPages = [];
+                state.activeSessionFilter = 'all';
                 state.fileName = files.length === 1
                     ? files[0].name.replace(/\.pdf$/i, '')
                     : `${files.length}_Kitapcik`;
@@ -2159,6 +2171,7 @@
                     if (s2) { s2.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200'; s2.querySelector('span').className = 'w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center'; }
                 }
 
+                renderSessionFilterBar();
                 renderCourseList(el.courseSearch.value);
                 renderSelectedCoursesSummary();
                 renderBlankFormPreview();
@@ -2553,12 +2566,47 @@
             syncCourseTabUI();
         }
 
+        function renderSessionFilterBar() {
+            if (!el.sessionFilterBar) return;
+            if (state.pdfDocs.length <= 1) {
+                state.activeSessionFilter = 'all';
+                el.sessionFilterBar.classList.add('hidden');
+                el.sessionFilterBar.innerHTML = '';
+                return;
+            }
+            el.sessionFilterBar.classList.remove('hidden');
+            el.sessionFilterBar.innerHTML = '';
+
+            const pills = [
+                { key: 'all', label: `Tümü (${state.pdfDocs.length})` },
+                ...state.pdfDocs.map(d => ({ key: String(d.docIndex), label: d.shortLabel }))
+            ];
+            pills.forEach(p => {
+                const active = String(state.activeSessionFilter) === p.key;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `shrink-0 whitespace-nowrap text-[10.5px] px-2 py-0.5 rounded-lg border font-semibold transition ${
+                    active
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-slate-50 hover:bg-blue-50 text-slate-600 border-slate-200'
+                }`;
+                btn.textContent = p.label;
+                btn.onclick = () => {
+                    state.activeSessionFilter = p.key;
+                    renderSessionFilterBar();
+                    renderCourseList(el.courseSearch.value);
+                };
+                el.sessionFilterBar.appendChild(btn);
+            });
+        }
+
         function renderCourseList(filterText = '') {
             const q = filterText.trim().toLocaleLowerCase('tr-TR');
             const filtered = state.courses.filter(c => {
                 const matchesSearch = c.fullTitle.toLocaleLowerCase('tr-TR').includes(q);
                 const matchesSelected = !state.showSelectedOnly || state.selectedCourseCodes.has(c.uniqueId);
-                return matchesSearch && matchesSelected;
+                const matchesSession = state.activeSessionFilter === 'all' || String(c.docIndex) === String(state.activeSessionFilter);
+                return matchesSearch && matchesSelected && matchesSession;
             });
             if (el.courseCountBadge) {
                 el.courseCountBadge.textContent = `${state.courses.length} Ders (${state.selectedCourseCodes.size} Seçili)`;
@@ -2652,12 +2700,45 @@
             renderSelectedPagesBar();
 
             if (state.selectedPages.length > 0) {
-                loadPreviewPage(state.selectedPages[0]);
+                if (state.previewMode === 'cover') {
+                    renderCoverPreview();
+                } else {
+                    loadPreviewPage(state.selectedPages[0]);
+                }
             } else {
                 state.currentPreviewPage = null;
-                el.canvasWrapper.classList.add('hidden');
-                el.previewPlaceholder.classList.remove('hidden');
-                el.previewPageLabel.textContent = 'Sayfa Önizleme: -';
+                if (state.previewMode === 'cover') {
+                    renderCoverPreview();
+                } else {
+                    el.canvasWrapper.classList.add('hidden');
+                    el.previewPlaceholder.classList.remove('hidden');
+                    el.previewPageLabel.textContent = 'Sayfa Önizleme: -';
+                }
+            }
+        }
+
+        function updateBookletSheetInfo() {
+            if (!el.bookletSheetInfo) return;
+            const qPages = state.selectedPages.length;
+            if (qPages === 0) {
+                el.bookletSheetInfo.textContent = 'A5 • A4';
+                el.bookletSheetInfo.className = 'text-[10px] text-blue-700 font-semibold shrink-0';
+                return;
+            }
+            const selectedCourses = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+            const includeAns = el.chkBookletIncludeAnswers?.checked ?? false;
+            const ansPages = includeAns ? Math.max(1, Math.ceil(Math.max(1, selectedCourses.length) / 15)) : 0;
+            const contentPages = 1 + qPages + ansPages;
+            const totalPages = Math.ceil(contentPages / 4) * 4;
+            const sheets = totalPages / 4;
+            const blankPages = totalPages - contentPages;
+
+            if (blankPages === 0) {
+                el.bookletSheetInfo.textContent = `${sheets} yaprak A4 (${totalPages} s. • tam)`;
+                el.bookletSheetInfo.className = 'text-[10px] text-emerald-700 font-bold shrink-0';
+            } else {
+                el.bookletSheetInfo.textContent = `${sheets} yaprak A4 (${totalPages} s. • ${blankPages} boş)`;
+                el.bookletSheetInfo.className = 'text-[10px] text-blue-700 font-semibold shrink-0';
             }
         }
 
@@ -2665,33 +2746,66 @@
             if (el.selectedSummaryPagesInfo) {
                 el.selectedSummaryPagesInfo.textContent = `${state.selectedPages.length} sayfa`;
             }
+            updateBookletSheetInfo();
             el.selectedPagesBar.innerHTML = '';
             if (state.selectedPages.length === 0) {
-                el.selectedPagesBar.innerHTML = `<span class="text-xs text-slate-400 self-center px-2">Henüz ders veya sayfa seçilmedi...</span>`;
+                el.selectedPagesBar.innerHTML = `<span class="text-xs text-slate-400 whitespace-nowrap">Henüz ders veya sayfa seçilmedi...</span>`;
                 return;
             }
 
+            let activeChipEl = null;
             state.selectedPages.forEach(p => {
-                const active = p === state.currentPreviewPage;
+                const active = state.previewMode !== 'cover' && p === state.currentPreviewPage;
                 const chip = document.createElement('div');
-                chip.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border transition ${
-                    active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-400'
+                chip.className = `shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold cursor-pointer border transition ${
+                    active ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-400'
                 }`;
+                chip.title = `Sayfa ${p} önizle`;
                 chip.innerHTML = `
-                    <span>Sayfa ${p}</span>
-                    <button type="button" class="hover:text-rose-400 font-bold ml-0.5" title="Sayfayı Çıkar">×</button>
+                    <span>${p}</span>
+                    <button type="button" class="${active ? 'text-blue-100 hover:text-white' : 'text-slate-400 hover:text-rose-500'} font-bold leading-none ml-0.5" title="Sayfa ${p}'i çıkar">×</button>
                 `;
-                chip.querySelector('span').onclick = () => loadPreviewPage(p);
+                chip.querySelector('span').onclick = () => {
+                    if (state.previewMode === 'cover') state.previewMode = 'clean';
+                    loadPreviewPage(p);
+                };
                 chip.querySelector('button').onclick = (e) => {
                     e.stopPropagation();
                     state.selectedPages = state.selectedPages.filter(x => x !== p);
                     renderSelectedPagesBar();
                     if (state.currentPreviewPage === p && state.selectedPages.length > 0) {
                         loadPreviewPage(state.selectedPages[0]);
+                    } else if (state.selectedPages.length === 0 && state.previewMode !== 'cover') {
+                        state.currentPreviewPage = null;
+                        el.canvasWrapper.classList.add('hidden');
+                        el.previewPlaceholder.classList.remove('hidden');
+                        el.previewPageLabel.textContent = 'Sayfa Önizleme: -';
                     }
                 };
                 el.selectedPagesBar.appendChild(chip);
+                if (active) activeChipEl = chip;
             });
+
+            if (activeChipEl) {
+                activeChipEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            }
+        }
+
+        function renderCoverPreview() {
+            const selectedCourses = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+            const previewStudent = (state.studentMode === 'batch' && state.batchStudents.length > 0)
+                ? state.batchStudents[0]
+                : state.studentName;
+            const coverCnv = createBookletCoverCanvas(1.5, previewStudent, selectedCourses);
+            el.canvasClean.width = coverCnv.width;
+            el.canvasClean.height = coverCnv.height;
+            el.canvasClean.getContext('2d').drawImage(coverCnv, 0, 0);
+
+            el.previewPlaceholder.classList.add('hidden');
+            el.canvasWrapper.classList.remove('hidden');
+            el.previewPageLabel.textContent = 'Kapak Önizleme (A5)';
+            renderSelectedPagesBar();
+            applyZoom();
         }
 
         async function loadPreviewPage(pageNum) {
@@ -2737,18 +2851,25 @@
             const btnClean = document.getElementById('mode-clean');
             const btnSplit = document.getElementById('mode-split');
             const btnOrig = document.getElementById('mode-original');
+            const btnCover = document.getElementById('mode-cover');
 
-            [btnClean, btnSplit, btnOrig].forEach(b => {
-                b.className = 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+            [btnClean, btnSplit, btnOrig, btnCover].forEach(b => {
+                if (b) b.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
             });
 
-            if (state.previewMode === 'clean') {
-                btnClean.className = 'px-3 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+            if (state.previewMode === 'cover') {
+                if (btnCover) btnCover.className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+                el.compareOverlay.classList.add('hidden');
+                el.compareLine.classList.add('hidden');
+                el.compareHandle.classList.add('hidden');
+                renderCoverPreview();
+            } else if (state.previewMode === 'clean') {
+                btnClean.className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
                 el.compareOverlay.classList.add('hidden');
                 el.compareLine.classList.add('hidden');
                 el.compareHandle.classList.add('hidden');
             } else if (state.previewMode === 'split') {
-                btnSplit.className = 'px-3 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+                btnSplit.className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
                 el.compareOverlay.classList.remove('hidden');
                 el.compareLine.classList.remove('hidden');
                 el.compareHandle.classList.remove('hidden');
@@ -2756,7 +2877,7 @@
                 el.compareLine.style.left = '50%';
                 el.compareHandle.style.left = '50%';
             } else {
-                btnOrig.className = 'px-3 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+                btnOrig.className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
                 el.compareOverlay.classList.remove('hidden');
                 el.compareLine.classList.add('hidden');
                 el.compareHandle.classList.add('hidden');
@@ -3211,20 +3332,28 @@
             } catch (_) {}
         }
 
+        function refreshActivePreview() {
+            if (state.previewMode === 'cover') {
+                renderCoverPreview();
+            } else if (state.currentPreviewPage) {
+                loadPreviewPage(state.currentPreviewPage);
+            }
+        }
+
         el.dormitoryInput.addEventListener('input', (e) => {
             state.dormitoryName = e.target.value;
             if (el.btnClearDormitory) {
                 el.btnClearDormitory.classList.toggle('hidden', !state.dormitoryName.trim());
             }
             persistDormitoryPreference();
-            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+            refreshActivePreview();
         });
 
         el.btnClearDormitory?.addEventListener('click', () => {
             state.dormitoryName = '';
             syncDormitoryUI();
             persistDormitoryPreference();
-            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+            refreshActivePreview();
             el.dormitoryInput?.focus();
         });
 
@@ -3233,11 +3362,15 @@
             persistDormitoryPreference();
         });
 
+        el.chkBookletIncludeAnswers?.addEventListener('change', () => {
+            updateBookletSheetInfo();
+        });
+
         el.studentInput.addEventListener('input', (e) => {
             state.studentName = e.target.value;
             resetDownloadTracker();
             renderSelectedCoursesSummary();
-            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+            refreshActivePreview();
         });
 
         el.courseSearch.addEventListener('input', (e) => {
@@ -3245,6 +3378,14 @@
                 el.btnClearCourseSearch.classList.toggle('hidden', !e.target.value);
             }
             renderCourseList(e.target.value);
+        });
+
+        el.courseSearch.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && el.courseSearch.value) {
+                el.courseSearch.value = '';
+                el.btnClearCourseSearch?.classList.add('hidden');
+                renderCourseList('');
+            }
         });
 
         el.btnClearCourseSearch?.addEventListener('click', () => {
@@ -3403,19 +3544,98 @@
             }
         });
 
+        document.getElementById('manual-page-input')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('btn-add-manual-page')?.click();
+            }
+        });
+
+        // Sayfalar şeridinde fare tekerleğiyle yatay kaydırma
+        el.selectedPagesBar?.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.selectedPagesBar.scrollWidth > el.selectedPagesBar.clientWidth) {
+                e.preventDefault();
+                el.selectedPagesBar.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+
         document.getElementById('btn-prev-preview').addEventListener('click', () => {
+            if (state.previewMode === 'cover') {
+                if (state.selectedPages.length > 0) {
+                    state.previewMode = 'clean';
+                    loadPreviewPage(state.selectedPages[state.selectedPages.length - 1]);
+                }
+                return;
+            }
             const idx = state.selectedPages.indexOf(state.currentPreviewPage);
             if (idx > 0) loadPreviewPage(state.selectedPages[idx - 1]);
         });
 
         document.getElementById('btn-next-preview').addEventListener('click', () => {
+            if (state.previewMode === 'cover') {
+                if (state.selectedPages.length > 0) {
+                    state.previewMode = 'clean';
+                    loadPreviewPage(state.selectedPages[0]);
+                }
+                return;
+            }
             const idx = state.selectedPages.indexOf(state.currentPreviewPage);
             if (idx >= 0 && idx < state.selectedPages.length - 1) loadPreviewPage(state.selectedPages[idx + 1]);
         });
 
-        document.getElementById('mode-clean').addEventListener('click', () => { state.previewMode = 'clean'; updatePreviewModeUI(); });
-        document.getElementById('mode-split').addEventListener('click', () => { state.previewMode = 'split'; updatePreviewModeUI(); });
-        document.getElementById('mode-original').addEventListener('click', () => { state.previewMode = 'original'; updatePreviewModeUI(); });
+        const switchToPagePreviewMode = (mode) => {
+            const wasCover = state.previewMode === 'cover';
+            state.previewMode = mode;
+            if (wasCover && (state.currentPreviewPage || state.selectedPages.length > 0)) {
+                loadPreviewPage(state.currentPreviewPage || state.selectedPages[0]);
+            } else {
+                updatePreviewModeUI();
+            }
+        };
+        document.getElementById('mode-clean').addEventListener('click', () => switchToPagePreviewMode('clean'));
+        document.getElementById('mode-split').addEventListener('click', () => switchToPagePreviewMode('split'));
+        document.getElementById('mode-original').addEventListener('click', () => switchToPagePreviewMode('original'));
+        document.getElementById('mode-cover')?.addEventListener('click', () => { state.previewMode = 'cover'; updatePreviewModeUI(); });
+
+        // Klavye kısayolları: ←/→ sayfa geçişi, +/- yakınlaştırma
+        window.addEventListener('keydown', (e) => {
+            const tag = (document.activeElement?.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
+            if (el.workspaceSection.classList.contains('hidden')) return;
+
+            if (e.key === 'ArrowLeft') {
+                document.getElementById('btn-prev-preview')?.click();
+            } else if (e.key === 'ArrowRight') {
+                document.getElementById('btn-next-preview')?.click();
+            } else if (e.key === '+' || e.key === '=') {
+                state.zoom = Math.min(2.0, state.zoom + 0.15);
+                applyZoom();
+            } else if (e.key === '-') {
+                state.zoom = Math.max(0.5, state.zoom - 0.15);
+                applyZoom();
+            }
+        });
+
+        // Çalışma ekranı açıkken yeni oturum PDF'ini doğrudan sürükleyip bırakarak ekleme
+        el.workspaceSection?.addEventListener('dragover', (e) => {
+            if (Array.from(e.dataTransfer?.types || []).includes('Files')) {
+                e.preventDefault();
+                el.workspaceSection.classList.add('ring-2', 'ring-blue-400', 'ring-offset-4', 'rounded-2xl');
+            }
+        });
+        el.workspaceSection?.addEventListener('dragleave', (e) => {
+            if (!el.workspaceSection.contains(e.relatedTarget)) {
+                el.workspaceSection.classList.remove('ring-2', 'ring-blue-400', 'ring-offset-4', 'rounded-2xl');
+            }
+        });
+        el.workspaceSection?.addEventListener('drop', (e) => {
+            el.workspaceSection.classList.remove('ring-2', 'ring-blue-400', 'ring-offset-4', 'rounded-2xl');
+            const pdfs = Array.from(e.dataTransfer?.files || []).filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+            if (pdfs.length > 0) {
+                e.preventDefault();
+                handleFilesUpload(pdfs, true);
+            }
+        });
 
         document.getElementById('btn-zoom-in').addEventListener('click', () => { state.zoom = Math.min(2.0, state.zoom + 0.15); applyZoom(); });
         document.getElementById('btn-zoom-out').addEventListener('click', () => { state.zoom = Math.max(0.5, state.zoom - 0.15); applyZoom(); });
@@ -7098,7 +7318,7 @@
             examDateInput.addEventListener('change', (e) => {
                 state.examDate = e.target.value || new Date().toISOString().slice(0, 10);
                 resetDownloadTracker();
-                if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+                refreshActivePreview();
             });
         }
 
