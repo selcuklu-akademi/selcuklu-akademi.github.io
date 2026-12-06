@@ -103,6 +103,16 @@
         .thin-x-scroll::-webkit-scrollbar {
             height: 4px;
         }
+        .thumb-card {
+            transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+            transform-origin: bottom center;
+        }
+        .thumb-card:hover {
+            transform: translateY(-6px) scale(1.26);
+            opacity: 1 !important;
+            z-index: 25;
+            box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.28);
+        }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
@@ -444,8 +454,15 @@
                             </select>
                         </div>
 
-                        <div class="pt-1 flex justify-end">
-                            <button type="button" id="btn-reset-filters" class="text-[11px] font-semibold text-blue-600 hover:underline">Ayarları Varsayılana Döndür</button>
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-medium text-slate-500">Manuel Sayfa:</span>
+                                <input type="number" id="manual-page-input" min="1" placeholder="No" title="Ham PDF sayfa numarası (Enter ile ekle)" class="w-14 text-center text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:border-blue-500">
+                                <button type="button" id="btn-add-manual-page" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2 py-1 rounded-lg font-medium transition flex items-center gap-0.5">
+                                    <i data-lucide="plus" class="w-3 h-3"></i> Ekle
+                                </button>
+                            </div>
+                            <button type="button" id="btn-reset-filters" class="text-[11px] font-semibold text-blue-600 hover:underline shrink-0">Varsayılan</button>
                         </div>
                     </div>
                 </details>
@@ -494,91 +511,106 @@
                 </div>
             </div>
 
-            <!-- SAĞ PANEL: Birleştirilmiş Canlı Önizleme & Sayfa Şeridi -->
-            <div class="min-w-0 flex flex-col gap-4">
-                
-                <!-- Canlı Filigran Temizleme Önizleme Kartı (Sayfa Şeridi Dahil) -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                    <!-- Üst Önizleme Araç Çubuğu -->
-                    <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200" id="preview-page-label">
-                                Sayfa Önizleme: -
-                            </span>
+            <!-- SAĞ PANEL: Tam Boy Kitapçık Önizleme Stüdyosu (Efradını Cami, Ağyarını Mani) -->
+            <div class="min-w-0 flex flex-col md:sticky md:top-[64px] md:h-[calc(100vh-5rem)]">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col flex-1 min-h-0">
+                    <!-- Tek İnce Üst Araç Çubuğu -->
+                    <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                        <!-- Sol: Stüdyo Sekmeleri (Kitapçık / Optik & Cevaplar) -->
+                        <div class="flex items-center bg-slate-200/70 p-0.5 rounded-xl text-xs font-semibold shrink-0">
+                            <button type="button" id="btn-right-tab-booklet" class="px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs flex items-center gap-1.5 transition">
+                                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                                <span>Kitapçık</span>
+                            </button>
+                            <button type="button" id="btn-right-tab-optic" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+                                <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+                                <span>Optik & Cevaplar</span>
+                                <span id="optic-tab-count" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-600 text-white font-bold">0</span>
+                            </button>
+                        </div>
+
+                        <!-- Orta: Gerçek Kitapçık Sayacı + Filigran Karşılaştırma -->
+                        <div id="booklet-toolbar-controls" class="flex flex-wrap items-center gap-2">
                             <div class="flex items-center gap-1">
-                                <button id="btn-prev-preview" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 disabled:opacity-40" title="Önceki Sayfa">
-                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                <button type="button" id="btn-prev-preview" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 disabled:opacity-35 transition" title="Önceki Sayfa (←)">
+                                    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                                 </button>
-                                <button id="btn-next-preview" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 disabled:opacity-40" title="Sonraki Sayfa">
-                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                <span class="text-xs font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 whitespace-nowrap" id="preview-page-label">
+                                    Önizleme: -
+                                </span>
+                                <button type="button" id="btn-next-preview" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 disabled:opacity-35 transition" title="Sonraki Sayfa (→)">
+                                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                                 </button>
+                            </div>
+
+                            <!-- Yalnızca Soru Sayfalarında Görünen Görünüm Modu Seçici -->
+                            <div id="watermark-mode-group" class="flex items-center bg-slate-200/70 p-0.5 rounded-xl text-[11px] font-medium">
+                                <button type="button" id="mode-clean" class="px-2 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition">Temiz</button>
+                                <button type="button" id="mode-split" class="px-2 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Karşılaştır</button>
+                                <button type="button" id="mode-original" class="px-2 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Orijinal</button>
                             </div>
                         </div>
 
-                        <!-- Görünüm Modu Seçici -->
-                        <div class="flex items-center bg-slate-200/70 p-1 rounded-xl text-xs font-medium">
-                            <button id="mode-clean" class="px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition">Temizlenmiş</button>
-                            <button id="mode-split" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Karşılaştır</button>
-                            <button id="mode-original" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">Orijinal</button>
-                            <button id="mode-cover" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition" title="A5 Kitapçık Kapağını Canlı Önizle">Kapak</button>
-                        </div>
-
-                        <!-- Yakınlaştırma -->
-                        <div class="flex items-center gap-1">
-                            <button id="btn-zoom-out" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600" title="Uzaklaştır (-)">
-                                <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                        <!-- Sağ: Yakınlaştırma -->
+                        <div id="booklet-zoom-controls" class="flex items-center gap-1 shrink-0">
+                            <button type="button" id="btn-zoom-out" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 transition" title="Uzaklaştır (-)">
+                                <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
                             </button>
                             <span id="zoom-level" class="text-xs font-semibold text-slate-600 w-10 text-center">100%</span>
-                            <button id="btn-zoom-in" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600" title="Yakınlaştır (+)">
-                                <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                            <button type="button" id="btn-zoom-in" class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 transition" title="Yakınlaştır (+)">
+                                <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Sabit Tek Satır Yatay Kaydırmalı Sayfa Şeridi + Manuel Sayfa Ekleme -->
-                    <div class="px-3.5 py-2 bg-white border-b border-slate-200 flex items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1 shrink-0" title="Yeni PDF'e dahil edilecek sayfalar">
-                                <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600"></i>
-                                <span>Sayfalar:</span>
-                            </span>
-                            <div id="selected-pages-bar" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto thin-x-scroll min-h-[28px] py-0.5 pr-1 flex-1">
-                                <span class="text-xs text-slate-400 whitespace-nowrap">Henüz ders veya sayfa seçilmedi...</span>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-1 shrink-0 pl-2 border-l border-slate-200">
-                            <input type="number" id="manual-page-input" min="1" placeholder="No" title="Manuel sayfa numarası (Enter ile ekle)" class="w-14 text-center text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:border-blue-500">
-                            <button id="btn-add-manual-page" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2 py-1 rounded-lg font-medium transition flex items-center gap-0.5 whitespace-nowrap">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ekle
+                    <!-- SEKME 1: KİTAPÇIK ÖNİZLEME SAHNESİ + ALTTA MİNİK FİLM ŞERİDİ -->
+                    <div id="booklet-preview-pane" class="flex-1 min-h-0 flex flex-col">
+                        <!-- Büyük Sayfa Sahnesi -->
+                        <div class="relative flex-1 min-h-[380px] bg-slate-100/90 group/stage overflow-hidden flex flex-col">
+                            <!-- Kenar Hızlı Gezinme Okları (Hover'da Belirir) -->
+                            <button type="button" id="btn-stage-prev" title="Önceki Sayfa (←)"
+                                    class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 border border-slate-200 shadow-md flex items-center justify-center opacity-0 group-hover/stage:opacity-100 transition disabled:opacity-0">
+                                <i data-lucide="chevron-left" class="w-5 h-5"></i>
                             </button>
+                            <button type="button" id="btn-stage-next" title="Sonraki Sayfa (→)"
+                                    class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 border border-slate-200 shadow-md flex items-center justify-center opacity-0 group-hover/stage:opacity-100 transition disabled:opacity-0">
+                                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            </button>
+
+                            <div class="relative flex-1 overflow-auto flex justify-center p-4 sm:p-5" id="canvas-scroll-area">
+                                <div id="preview-placeholder" class="self-center text-center text-slate-400">
+                                    <i data-lucide="book-open" class="w-12 h-12 mx-auto mb-2 opacity-40"></i>
+                                    <p class="text-sm font-medium">Önizlemek için sol taraftan ders seçin</p>
+                                    <p class="text-xs text-slate-400/80 mt-1">Kapak, soru sayfaları ve cevap anahtarı burada kitapçık sırasıyla görünür.</p>
+                                </div>
+
+                                <div id="canvas-wrapper" class="hidden compare-container shadow-lg border border-slate-200/90 rounded-lg bg-white origin-top transition-transform duration-150 self-start">
+                                    <canvas id="canvas-clean" class="block"></canvas>
+                                    <div id="compare-overlay" class="compare-overlay hidden" style="clip-path: inset(0 50% 0 0);">
+                                        <canvas id="canvas-original" class="block"></canvas>
+                                    </div>
+                                    <div id="compare-line" class="compare-line hidden" style="left: 50%;"></div>
+                                    <div id="compare-handle" class="compare-handle hidden" style="left: 50%;" title="Sağa/Sola Kaydır">
+                                        <i data-lucide="chevrons-left-right" class="w-4 h-4"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alt Minik, Silik, Hover'da Büyüyen Film Şeridi (Kapak → 1..N → Cevap) -->
+                        <div id="thumbnail-filmstrip-wrap" class="hidden shrink-0 bg-white border-t border-slate-200 px-3 pb-2 pt-0">
+                            <div id="selected-pages-bar" class="flex flex-nowrap items-end gap-2 overflow-x-auto thin-x-scroll pt-4 pb-1 px-2"></div>
                         </div>
                     </div>
 
-                    <!-- Canvas / Görüntü Alanı -->
-                    <div class="relative bg-slate-100 overflow-auto max-h-[760px] flex justify-center p-4 sm:p-6 min-h-[500px]" id="canvas-scroll-area">
-                        <div id="preview-placeholder" class="self-center text-center text-slate-400">
-                            <i data-lucide="eye" class="w-12 h-12 mx-auto mb-2 opacity-40"></i>
-                            <p class="text-sm font-medium">Önizlemek için sol taraftan bir ders seçin</p>
+                    <!-- SEKME 2: OPTİK FORM VE CEVAP ANAHTARI ÖNİZLEMESİ -->
+                    <div id="smart-answer-preview-box" class="hidden flex-1 min-h-0 overflow-y-auto bg-slate-50/70 p-4">
+                        <div id="smart-answer-empty" class="text-center text-slate-400 py-14 text-sm">
+                            Optik form ve cevap anahtarını görmek için sol taraftan en az bir ders seçin.
                         </div>
-
-                        <div id="canvas-wrapper" class="hidden compare-container shadow-lg border border-slate-200 rounded-lg bg-white origin-top transition-transform duration-150 self-start">
-                            <canvas id="canvas-clean" class="block"></canvas>
-                            <div id="compare-overlay" class="compare-overlay hidden" style="clip-path: inset(0 50% 0 0);">
-                                <canvas id="canvas-original" class="block"></canvas>
-                            </div>
-                            <div id="compare-line" class="compare-line hidden" style="left: 50%;"></div>
-                            <div id="compare-handle" class="compare-handle hidden" style="left: 50%;" title="Sağa/Sola Kaydır">
-                                <i data-lucide="chevrons-left-right" class="w-4 h-4"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Optik Form ve Cevap Anahtarı Önizleme Kutusu -->
-                    <div id="smart-answer-preview-box" class="hidden border-t border-slate-200 bg-slate-50 p-4">
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                        <div id="smart-answer-content" class="hidden grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
                             <div id="blank-form-preview-col" class="md:col-span-5 flex flex-col items-center">
-                                <div class="text-[11px] font-bold text-slate-700 mb-1.5 flex items-center gap-1">
+                                <div class="text-[11px] font-bold text-slate-700 mb-2 flex items-center gap-1">
                                     <i data-lucide="grid" class="w-3.5 h-3.5 text-blue-600"></i>
                                     <span>Siyah-Beyaz Optik Formlar</span>
                                 </div>
@@ -598,7 +630,6 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
 
@@ -892,6 +923,8 @@
             selectedCourseCodes: new Set(),
             selectedPages: [],
             currentPreviewPage: null,
+            activeSlideId: null,
+            rightPanelTab: 'booklet',
             previewMode: 'clean',
             smartMaskEnabled: true,
             showSelectedOnly: false,
@@ -957,6 +990,18 @@
             bookletSheetInfo: document.getElementById('booklet-sheet-info'),
             chkBookletIncludeAnswers: document.getElementById('chk-booklet-include-answers'),
             selectedPagesBar: document.getElementById('selected-pages-bar'),
+            thumbnailFilmstripWrap: document.getElementById('thumbnail-filmstrip-wrap'),
+            bookletPreviewPane: document.getElementById('booklet-preview-pane'),
+            bookletToolbarControls: document.getElementById('booklet-toolbar-controls'),
+            bookletZoomControls: document.getElementById('booklet-zoom-controls'),
+            watermarkModeGroup: document.getElementById('watermark-mode-group'),
+            btnRightTabBooklet: document.getElementById('btn-right-tab-booklet'),
+            btnRightTabOptic: document.getElementById('btn-right-tab-optic'),
+            opticTabCount: document.getElementById('optic-tab-count'),
+            btnStagePrev: document.getElementById('btn-stage-prev'),
+            btnStageNext: document.getElementById('btn-stage-next'),
+            smartAnswerEmpty: document.getElementById('smart-answer-empty'),
+            smartAnswerContent: document.getElementById('smart-answer-content'),
             previewPlaceholder: document.getElementById('preview-placeholder'),
             canvasWrapper: document.getElementById('canvas-wrapper'),
             canvasClean: document.getElementById('canvas-clean'),
@@ -1850,6 +1895,91 @@
             return cnv;
         }
 
+        // A5 kitapçık sonuna eklenecek toner dostu, iri ve okunaklı Cevap Anahtarı sayfa(ları) (Hem önizleme hem PDF ihracı için ortak)
+        function buildBookletAnswerKeyCanvases(scale, selectedCourses, overrideStudentName) {
+            const pageW = Math.round(595 * scale);
+            const pageH = Math.round(842 * scale);
+            const canvases = [];
+            const marginX = 32 * scale;
+            const bottomLimit = pageH - 52 * scale;
+            const bannerLabel = overrideStudentName
+                ? `${formatStudentName(overrideStudentName)} - Cevap Anahtarı`
+                : 'Cevap Anahtarı';
+
+            const makePage = (isCont) => {
+                const cnv = document.createElement('canvas');
+                cnv.width = pageW;
+                cnv.height = pageH;
+                const ctx = cnv.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, pageW, pageH);
+                drawDormitoryHeaderBanner(ctx, pageW, scale, bannerLabel);
+
+                const headY = 48 * scale;
+                const headH = 34 * scale;
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.4 * scale;
+                ctx.strokeRect(marginX, headY, pageW - marginX * 2, headH);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(marginX, headY, 4 * scale, headH);
+
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.font = `800 ${Math.round(13.5 * scale)}px Inter, sans-serif`;
+                ctx.fillText(
+                    isCont ? 'CEVAP ANAHTARI (Devam)' : `${getFormattedExamDate()} TARİHLİ DENEME — CEVAP ANAHTARI`,
+                    marginX + 12 * scale,
+                    headY + headH / 2
+                );
+
+                ctx.fillStyle = '#64748b';
+                ctx.textAlign = 'center';
+                ctx.font = `600 ${Math.round(8.5 * scale)}px Inter, sans-serif`;
+                ctx.fillText('Sınav bitiminde cevaplarınızı kontrol etmek için hazırlanmıştır • Selçuklu Akademi', pageW / 2, pageH - 22 * scale);
+
+                return { cnv, ctx, curY: headY + headH + 18 * scale };
+            };
+
+            let current = makePage(false);
+            const boxW = pageW - marginX * 2;
+            const rowH = 44 * scale;
+
+            for (let idx = 0; idx < selectedCourses.length; idx++) {
+                const c = selectedCourses[idx];
+                if (current.curY + rowH > bottomLimit) {
+                    canvases.push(current.cnv);
+                    current = makePage(true);
+                }
+                const ctx = current.ctx;
+                const y = current.curY;
+
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 0.9 * scale;
+                ctx.strokeRect(marginX, y, boxW, rowH - 6 * scale);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.font = `800 ${Math.round(11 * scale)}px Inter, sans-serif`;
+                ctx.fillText(`${idx + 1}. ${c.fullTitle}`, marginX + 10 * scale, y + 6 * scale);
+
+                ctx.font = `700 ${Math.round(11.5 * scale)}px Inter, sans-serif`;
+                if (c.answers && c.answers.length > 0) {
+                    const ansLine = c.answers.map(a => `${a.q}-${a.ans}`).join('    ');
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillText(ansLine, marginX + 10 * scale, y + 22 * scale);
+                } else {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = `600 ${Math.round(10 * scale)}px Inter, sans-serif`;
+                    ctx.fillText('Cevap anahtarı otomatik ayrıştırılamadı.', marginX + 10 * scale, y + 22 * scale);
+                }
+                current.curY += rowH;
+            }
+
+            canvases.push(current.cnv);
+            return canvases;
+        }
+
         function drawDormitoryHeaderBanner(ctx, canvasW, scale, overrideStudentName) {
             const dormText = (state.dormitoryName || '').trim().toLocaleUpperCase('tr-TR');
             const activeName = overrideStudentName !== undefined ? overrideStudentName : state.studentName;
@@ -2068,7 +2198,9 @@
                 state.answerPages = [];
                 state.selectedCourseCodes.clear();
                 state.selectedPages = [];
+                state.activeSlideId = null;
                 state.activeSessionFilter = 'all';
+                pageThumbnailCache.clear();
                 state.fileName = files.length === 1
                     ? files[0].name.replace(/\.pdf$/i, '')
                     : `${files.length}_Kitapcik`;
@@ -2577,9 +2709,12 @@
             el.sessionFilterBar.classList.remove('hidden');
             el.sessionFilterBar.innerHTML = '';
 
+            const sortedDocs = [...state.pdfDocs].sort((a, b) =>
+                a.shortLabel.localeCompare(b.shortLabel, 'tr', { numeric: true })
+            );
             const pills = [
                 { key: 'all', label: `Tümü (${state.pdfDocs.length})` },
-                ...state.pdfDocs.map(d => ({ key: String(d.docIndex), label: d.shortLabel }))
+                ...sortedDocs.map(d => ({ key: String(d.docIndex), label: d.shortLabel }))
             ];
             pills.forEach(p => {
                 const active = String(state.activeSessionFilter) === p.key;
@@ -2697,23 +2832,82 @@
                 }
             }
             state.selectedPages = Array.from(pageSet).sort((a, b) => a - b);
-            renderSelectedPagesBar();
-
-            if (state.selectedPages.length > 0) {
-                if (state.previewMode === 'cover') {
-                    renderCoverPreview();
-                } else {
-                    loadPreviewPage(state.selectedPages[0]);
-                }
+            const slides = getPreviewSlides();
+            if (slides.length > 0) {
+                const stillExists = slides.some(s => s.id === state.activeSlideId);
+                const nextId = stillExists ? state.activeSlideId : slides[0].id;
+                selectPreviewSlide(nextId);
             } else {
+                state.activeSlideId = null;
                 state.currentPreviewPage = null;
-                if (state.previewMode === 'cover') {
-                    renderCoverPreview();
-                } else {
-                    el.canvasWrapper.classList.add('hidden');
-                    el.previewPlaceholder.classList.remove('hidden');
-                    el.previewPageLabel.textContent = 'Sayfa Önizleme: -';
+                renderSelectedPagesBar();
+                el.canvasWrapper.classList.add('hidden');
+                el.previewPlaceholder.classList.remove('hidden');
+                el.previewPageLabel.textContent = 'Önizleme: -';
+                updateSlideNavButtons();
+            }
+        }
+
+        const pageThumbnailCache = new Map();
+        let thumbRenderGeneration = 0;
+
+        function getPreviewSlides() {
+            if (state.selectedPages.length === 0) return [];
+            const selectedCourses = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+            const slides = [
+                {
+                    id: 'cover',
+                    kind: 'cover',
+                    label: 'Kapak',
+                    shortLabel: 'Kapak',
+                    tooltip: 'A5 Kitapçık Ön Kapağı'
                 }
+            ];
+            const totalQ = state.selectedPages.length;
+            state.selectedPages.forEach((pNum, idx) => {
+                const matchingCourses = selectedCourses.filter(c => c.pages.includes(pNum));
+                const courseHint = matchingCourses.length > 0
+                    ? ' • ' + matchingCourses.map(c => c.fullTitle).join(', ')
+                    : '';
+                slides.push({
+                    id: `page:${pNum}`,
+                    kind: 'page',
+                    pageNum: pNum,
+                    questionIndex: idx + 1,
+                    questionTotal: totalQ,
+                    label: `Sayfa ${idx + 1} / ${totalQ}`,
+                    shortLabel: String(idx + 1),
+                    tooltip: `Sayfa ${idx + 1} / ${totalQ}${courseHint}`
+                });
+            });
+            if (el.chkBookletIncludeAnswers?.checked && selectedCourses.length > 0) {
+                slides.push({
+                    id: 'answers',
+                    kind: 'answers',
+                    label: 'Cevap Anahtarı',
+                    shortLabel: 'Cevap',
+                    tooltip: 'A5 Kitapçık Arka Kapak Cevap Anahtarı'
+                });
+            }
+            return slides;
+        }
+
+        function updateSlideNavButtons() {
+            const slides = getPreviewSlides();
+            const idx = slides.findIndex(s => s.id === state.activeSlideId);
+            const hasPrev = idx > 0;
+            const hasNext = idx >= 0 && idx < slides.length - 1;
+            const btnPrev = document.getElementById('btn-prev-preview');
+            const btnNext = document.getElementById('btn-next-preview');
+            if (btnPrev) btnPrev.disabled = !hasPrev;
+            if (btnNext) btnNext.disabled = !hasNext;
+            if (el.btnStagePrev) {
+                el.btnStagePrev.classList.toggle('hidden', slides.length <= 1);
+                el.btnStagePrev.disabled = !hasPrev;
+            }
+            if (el.btnStageNext) {
+                el.btnStageNext.classList.toggle('hidden', slides.length <= 1);
+                el.btnStageNext.disabled = !hasNext;
             }
         }
 
@@ -2742,60 +2936,140 @@
             }
         }
 
+        function getActivePreviewStudentName() {
+            return (state.studentMode === 'batch' && state.batchStudents.length > 0)
+                ? state.batchStudents[0]
+                : state.studentName;
+        }
+
         function renderSelectedPagesBar() {
             if (el.selectedSummaryPagesInfo) {
                 el.selectedSummaryPagesInfo.textContent = `${state.selectedPages.length} sayfa`;
             }
             updateBookletSheetInfo();
-            el.selectedPagesBar.innerHTML = '';
-            if (state.selectedPages.length === 0) {
-                el.selectedPagesBar.innerHTML = `<span class="text-xs text-slate-400 whitespace-nowrap">Henüz ders veya sayfa seçilmedi...</span>`;
+            const slides = getPreviewSlides();
+            updateSlideNavButtons();
+
+            if (!el.selectedPagesBar || !el.thumbnailFilmstripWrap) return;
+            if (slides.length === 0) {
+                el.thumbnailFilmstripWrap.classList.add('hidden');
+                el.selectedPagesBar.innerHTML = '';
                 return;
             }
 
-            let activeChipEl = null;
-            state.selectedPages.forEach(p => {
-                const active = state.previewMode !== 'cover' && p === state.currentPreviewPage;
-                const chip = document.createElement('div');
-                chip.className = `shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold cursor-pointer border transition ${
-                    active ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-400'
+            el.thumbnailFilmstripWrap.classList.remove('hidden');
+            el.selectedPagesBar.innerHTML = '';
+
+            const selectedCourses = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+            const previewStudent = getActivePreviewStudentName();
+            const gen = ++thumbRenderGeneration;
+            const pageJobs = [];
+            let activeCardEl = null;
+
+            slides.forEach((s) => {
+                const isActive = s.id === state.activeSlideId;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.title = s.tooltip;
+                card.className = `thumb-card shrink-0 relative w-[46px] flex flex-col items-center rounded-lg border bg-white p-0.5 cursor-pointer select-none ${
+                    isActive
+                        ? 'opacity-100 border-blue-600 ring-2 ring-blue-500/30 shadow-sm'
+                        : 'opacity-55 border-slate-200 hover:border-blue-400'
                 }`;
-                chip.title = `Sayfa ${p} önizle`;
-                chip.innerHTML = `
-                    <span>${p}</span>
-                    <button type="button" class="${active ? 'text-blue-100 hover:text-white' : 'text-slate-400 hover:text-rose-500'} font-bold leading-none ml-0.5" title="Sayfa ${p}'i çıkar">×</button>
-                `;
-                chip.querySelector('span').onclick = () => {
-                    if (state.previewMode === 'cover') state.previewMode = 'clean';
-                    loadPreviewPage(p);
-                };
-                chip.querySelector('button').onclick = (e) => {
-                    e.stopPropagation();
-                    state.selectedPages = state.selectedPages.filter(x => x !== p);
-                    renderSelectedPagesBar();
-                    if (state.currentPreviewPage === p && state.selectedPages.length > 0) {
-                        loadPreviewPage(state.selectedPages[0]);
-                    } else if (state.selectedPages.length === 0 && state.previewMode !== 'cover') {
-                        state.currentPreviewPage = null;
-                        el.canvasWrapper.classList.add('hidden');
-                        el.previewPlaceholder.classList.remove('hidden');
-                        el.previewPageLabel.textContent = 'Sayfa Önizleme: -';
+
+                const imgBox = document.createElement('div');
+                imgBox.className = 'w-[42px] h-[58px] rounded bg-slate-50 overflow-hidden flex items-center justify-center border border-slate-100';
+
+                const lbl = document.createElement('span');
+                lbl.className = `mt-0.5 text-[9.5px] font-bold leading-tight truncate max-w-full ${
+                    isActive
+                        ? 'text-blue-700'
+                        : (s.kind === 'cover' ? 'text-slate-700' : (s.kind === 'answers' ? 'text-emerald-700' : 'text-slate-500'))
+                }`;
+                lbl.textContent = s.shortLabel;
+
+                if (s.kind === 'cover') {
+                    const miniCnv = createBookletCoverCanvas(0.24, previewStudent, selectedCourses);
+                    const img = document.createElement('img');
+                    img.src = miniCnv.toDataURL('image/jpeg', 0.72);
+                    img.className = 'w-full h-full object-cover';
+                    imgBox.appendChild(img);
+                } else if (s.kind === 'answers') {
+                    const ansCanvases = buildBookletAnswerKeyCanvases(0.24, selectedCourses, previewStudent);
+                    const img = document.createElement('img');
+                    img.src = ansCanvases[0].toDataURL('image/jpeg', 0.72);
+                    img.className = 'w-full h-full object-cover';
+                    imgBox.appendChild(img);
+                } else {
+                    const cacheKey = `${s.pageNum}_${state.smartMaskEnabled ? 1 : 0}`;
+                    const cachedUrl = pageThumbnailCache.get(cacheKey);
+                    if (cachedUrl) {
+                        const img = document.createElement('img');
+                        img.src = cachedUrl;
+                        img.className = 'w-full h-full object-cover';
+                        imgBox.appendChild(img);
+                    } else {
+                        imgBox.innerHTML = `<span class="text-[10px] font-bold text-slate-300">${s.shortLabel}</span>`;
+                        pageJobs.push({ pageNum: s.pageNum, cacheKey, imgBox });
                     }
-                };
-                el.selectedPagesBar.appendChild(chip);
-                if (active) activeChipEl = chip;
+                }
+
+                card.appendChild(imgBox);
+                card.appendChild(lbl);
+                card.onclick = () => selectPreviewSlide(s.id);
+                el.selectedPagesBar.appendChild(card);
+                if (isActive) activeCardEl = card;
             });
 
-            if (activeChipEl) {
-                activeChipEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            if (activeCardEl) {
+                activeCardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            }
+
+            // Minik sayfa önizlemelerini arka planda hafif çözünürlükle doldur
+            if (pageJobs.length > 0) {
+                (async () => {
+                    for (const job of pageJobs) {
+                        if (gen !== thumbRenderGeneration) return;
+                        try {
+                            const page = await getPdfPage(job.pageNum);
+                            if (gen !== thumbRenderGeneration) return;
+                            const vp = page.getViewport({ scale: 0.22 });
+                            const cnv = document.createElement('canvas');
+                            cnv.width = vp.width;
+                            cnv.height = vp.height;
+                            await page.render({ canvasContext: cnv.getContext('2d'), viewport: vp }).promise;
+                            if (gen !== thumbRenderGeneration) return;
+                            const url = cnv.toDataURL('image/jpeg', 0.65);
+                            pageThumbnailCache.set(job.cacheKey, url);
+                            job.imgBox.innerHTML = '';
+                            const img = document.createElement('img');
+                            img.src = url;
+                            img.className = 'w-full h-full object-cover';
+                            job.imgBox.appendChild(img);
+                        } catch (_) {}
+                    }
+                })();
+            }
+        }
+
+        async function selectPreviewSlide(slideId) {
+            const slides = getPreviewSlides();
+            const slide = slides.find(s => s.id === slideId) || slides[0];
+            if (!slide) return;
+
+            state.activeSlideId = slide.id;
+            if (slide.kind === 'cover') {
+                renderCoverPreview();
+            } else if (slide.kind === 'answers') {
+                renderAnswerKeyPreview();
+            } else {
+                await loadPreviewPage(slide.pageNum);
             }
         }
 
         function renderCoverPreview() {
             const selectedCourses = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
-            const previewStudent = (state.studentMode === 'batch' && state.batchStudents.length > 0)
-                ? state.batchStudents[0]
-                : state.studentName;
+            const previewStudent = getActivePreviewStudentName();
             const coverCnv = createBookletCoverCanvas(1.5, previewStudent, selectedCourses);
             el.canvasClean.width = coverCnv.width;
             el.canvasClean.height = coverCnv.height;
@@ -2803,19 +3077,68 @@
 
             el.previewPlaceholder.classList.add('hidden');
             el.canvasWrapper.classList.remove('hidden');
-            el.previewPageLabel.textContent = 'Kapak Önizleme (A5)';
+            el.compareOverlay.classList.add('hidden');
+            el.compareLine.classList.add('hidden');
+            el.compareHandle.classList.add('hidden');
+            if (el.watermarkModeGroup) el.watermarkModeGroup.classList.add('hidden');
+            el.previewPageLabel.textContent = 'Kapak';
             renderSelectedPagesBar();
             applyZoom();
+        }
+
+        function renderAnswerKeyPreview() {
+            const selectedCourses = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
+            const previewStudent = getActivePreviewStudentName();
+            const ansCanvases = buildBookletAnswerKeyCanvases(1.5, selectedCourses, previewStudent);
+            const firstCnv = ansCanvases[0];
+            el.canvasClean.width = firstCnv.width;
+            el.canvasClean.height = firstCnv.height;
+            el.canvasClean.getContext('2d').drawImage(firstCnv, 0, 0);
+
+            el.previewPlaceholder.classList.add('hidden');
+            el.canvasWrapper.classList.remove('hidden');
+            el.compareOverlay.classList.add('hidden');
+            el.compareLine.classList.add('hidden');
+            el.compareHandle.classList.add('hidden');
+            if (el.watermarkModeGroup) el.watermarkModeGroup.classList.add('hidden');
+            el.previewPageLabel.textContent = 'Cevap Anahtarı';
+            renderSelectedPagesBar();
+            applyZoom();
+        }
+
+        function switchRightPanelTab(tab) {
+            state.rightPanelTab = tab;
+            const isBooklet = tab === 'booklet';
+            if (el.btnRightTabBooklet) {
+                el.btnRightTabBooklet.className = isBooklet
+                    ? 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs flex items-center gap-1.5 transition'
+                    : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
+            }
+            if (el.btnRightTabOptic) {
+                el.btnRightTabOptic.className = !isBooklet
+                    ? 'px-2.5 py-1 rounded-lg bg-white text-emerald-700 shadow-2xs flex items-center gap-1.5 transition'
+                    : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
+            }
+            el.bookletPreviewPane?.classList.toggle('hidden', !isBooklet);
+            el.bookletToolbarControls?.classList.toggle('hidden', !isBooklet);
+            el.bookletZoomControls?.classList.toggle('hidden', !isBooklet);
+            el.smartAnswerBox?.classList.toggle('hidden', isBooklet);
         }
 
         async function loadPreviewPage(pageNum) {
             if (state.pdfDocs.length === 0 || !pageNum) return;
             state.currentPreviewPage = pageNum;
-            renderSelectedPagesBar();
+            state.activeSlideId = `page:${pageNum}`;
+            const qIdx = state.selectedPages.indexOf(pageNum);
+            const qLabel = qIdx >= 0
+                ? `Sayfa ${qIdx + 1} / ${state.selectedPages.length}`
+                : `Sayfa ${pageNum}`;
 
             el.previewPlaceholder.classList.add('hidden');
             el.canvasWrapper.classList.remove('hidden');
-            el.previewPageLabel.textContent = `Sayfa Önizleme: ${pageNum} / ${state.totalPages}`;
+            if (el.watermarkModeGroup) el.watermarkModeGroup.classList.remove('hidden');
+            el.previewPageLabel.textContent = qLabel;
+            renderSelectedPagesBar();
 
             const page = await getPdfPage(pageNum);
             const scale = 1.5;
@@ -2851,25 +3174,25 @@
             const btnClean = document.getElementById('mode-clean');
             const btnSplit = document.getElementById('mode-split');
             const btnOrig = document.getElementById('mode-original');
-            const btnCover = document.getElementById('mode-cover');
 
-            [btnClean, btnSplit, btnOrig, btnCover].forEach(b => {
-                if (b) b.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+            [btnClean, btnSplit, btnOrig].forEach(b => {
+                if (b) b.className = 'px-2 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
             });
 
-            if (state.previewMode === 'cover') {
-                if (btnCover) btnCover.className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+            if (state.activeSlideId === 'cover' || state.activeSlideId === 'answers') {
                 el.compareOverlay.classList.add('hidden');
                 el.compareLine.classList.add('hidden');
                 el.compareHandle.classList.add('hidden');
-                renderCoverPreview();
-            } else if (state.previewMode === 'clean') {
-                btnClean.className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+                return;
+            }
+
+            if (state.previewMode === 'clean') {
+                btnClean.className = 'px-2 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
                 el.compareOverlay.classList.add('hidden');
                 el.compareLine.classList.add('hidden');
                 el.compareHandle.classList.add('hidden');
             } else if (state.previewMode === 'split') {
-                btnSplit.className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+                btnSplit.className = 'px-2 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
                 el.compareOverlay.classList.remove('hidden');
                 el.compareLine.classList.remove('hidden');
                 el.compareHandle.classList.remove('hidden');
@@ -2877,7 +3200,7 @@
                 el.compareLine.style.left = '50%';
                 el.compareHandle.style.left = '50%';
             } else {
-                btnOrig.className = 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
+                btnOrig.className = 'px-2 py-1 rounded-lg bg-white text-blue-700 shadow-2xs font-bold transition';
                 el.compareOverlay.classList.remove('hidden');
                 el.compareLine.classList.add('hidden');
                 el.compareHandle.classList.add('hidden');
@@ -2931,12 +3254,19 @@
             const includeAnswers = document.getElementById('include-answers')?.checked ?? true;
             const selected = state.courses.filter(c => state.selectedCourseCodes.has(c.uniqueId));
 
+            if (el.opticTabCount) {
+                el.opticTabCount.textContent = String(selected.length);
+                el.opticTabCount.classList.toggle('hidden', selected.length === 0);
+            }
+
             if ((!includeAnswers && !state.includeBlankForm) || selected.length === 0) {
-                el.smartAnswerBox.classList.add('hidden');
+                el.smartAnswerEmpty?.classList.remove('hidden');
+                el.smartAnswerContent?.classList.add('hidden');
                 return;
             }
 
-            el.smartAnswerBox.classList.remove('hidden');
+            el.smartAnswerEmpty?.classList.add('hidden');
+            el.smartAnswerContent?.classList.remove('hidden');
             el.blankFormPreviewCol.classList.toggle('hidden', !state.includeBlankForm);
             el.answersListCol.classList.toggle('hidden', !includeAnswers);
 
@@ -3333,8 +3663,15 @@
         }
 
         function refreshActivePreview() {
-            if (state.previewMode === 'cover') {
+            const slides = getPreviewSlides();
+            if (slides.length === 0) return;
+            if (!slides.some(s => s.id === state.activeSlideId)) {
+                state.activeSlideId = slides[0].id;
+            }
+            if (state.activeSlideId === 'cover') {
                 renderCoverPreview();
+            } else if (state.activeSlideId === 'answers') {
+                renderAnswerKeyPreview();
             } else if (state.currentPreviewPage) {
                 loadPreviewPage(state.currentPreviewPage);
             }
@@ -3364,7 +3701,16 @@
 
         el.chkBookletIncludeAnswers?.addEventListener('change', () => {
             updateBookletSheetInfo();
+            if (!el.chkBookletIncludeAnswers.checked && state.activeSlideId === 'answers') {
+                const slides = getPreviewSlides();
+                if (slides.length > 0) selectPreviewSlide(slides[slides.length - 1].id);
+            } else {
+                renderSelectedPagesBar();
+            }
         });
+
+        el.btnRightTabBooklet?.addEventListener('click', () => switchRightPanelTab('booklet'));
+        el.btnRightTabOptic?.addEventListener('click', () => switchRightPanelTab('optic'));
 
         el.studentInput.addEventListener('input', (e) => {
             state.studentName = e.target.value;
@@ -3461,7 +3807,11 @@
         document.getElementById('toggle-smart-mask').addEventListener('change', (e) => {
             state.smartMaskEnabled = e.target.checked;
             updateAdvancedSummaryPill();
-            if (state.currentPreviewPage) loadPreviewPage(state.currentPreviewPage);
+            if (state.currentPreviewPage && state.activeSlideId === `page:${state.currentPreviewPage}`) {
+                loadPreviewPage(state.currentPreviewPage);
+            } else {
+                renderSelectedPagesBar();
+            }
         });
 
         document.getElementById('btn-new-exam-reset').addEventListener('click', () => {
@@ -3484,7 +3834,7 @@
         sliderRed.addEventListener('input', (e) => {
             state.redThreshold = Number(e.target.value);
             document.getElementById('val-red-threshold').textContent = String(state.redThreshold);
-            if (state.currentPreviewPage) {
+            if (state.currentPreviewPage && state.activeSlideId === `page:${state.currentPreviewPage}`) {
                 const isLast = state.selectedPages.length > 0 && state.currentPreviewPage === state.selectedPages[state.selectedPages.length - 1];
                 processPageCanvas(el.canvasOriginal, el.canvasClean, state.currentPreviewPage, 1.5, state.redThreshold, state.contrast, {
                     drawBlankFormOnPage: true,
@@ -3497,7 +3847,7 @@
             state.contrast = Number(e.target.value);
             document.getElementById('val-contrast').textContent = `%${state.contrast}`;
             updateAdvancedSummaryPill();
-            if (state.currentPreviewPage) {
+            if (state.currentPreviewPage && state.activeSlideId === `page:${state.currentPreviewPage}`) {
                 const isLast = state.selectedPages.length > 0 && state.currentPreviewPage === state.selectedPages[state.selectedPages.length - 1];
                 processPageCanvas(el.canvasOriginal, el.canvasClean, state.currentPreviewPage, 1.5, state.redThreshold, state.contrast, {
                     drawBlankFormOnPage: true,
@@ -3521,7 +3871,7 @@
             document.getElementById('val-red-threshold').textContent = '22';
             document.getElementById('val-contrast').textContent = '%120';
             updateAdvancedSummaryPill();
-            if (state.currentPreviewPage) {
+            if (state.currentPreviewPage && state.activeSlideId === `page:${state.currentPreviewPage}`) {
                 const isLast = state.selectedPages.length > 0 && state.currentPreviewPage === state.selectedPages[state.selectedPages.length - 1];
                 processPageCanvas(el.canvasOriginal, el.canvasClean, state.currentPreviewPage, 1.5, state.redThreshold, state.contrast, {
                     drawBlankFormOnPage: true,
@@ -3536,9 +3886,8 @@
                 if (!state.selectedPages.includes(val)) {
                     state.selectedPages.push(val);
                     state.selectedPages.sort((a, b) => a - b);
-                    renderSelectedPagesBar();
                 }
-                loadPreviewPage(val);
+                selectPreviewSlide(`page:${val}`);
             } else {
                 showToast(`Lütfen 1 ile ${state.totalPages} arasında bir sayfa numarası girin.`, 'warning');
             }
@@ -3551,7 +3900,7 @@
             }
         });
 
-        // Sayfalar şeridinde fare tekerleğiyle yatay kaydırma
+        // Film şeridinde fare tekerleğiyle yatay kaydırma
         el.selectedPagesBar?.addEventListener('wheel', (e) => {
             if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.selectedPagesBar.scrollWidth > el.selectedPagesBar.clientWidth) {
                 e.preventDefault();
@@ -3559,43 +3908,24 @@
             }
         }, { passive: false });
 
-        document.getElementById('btn-prev-preview').addEventListener('click', () => {
-            if (state.previewMode === 'cover') {
-                if (state.selectedPages.length > 0) {
-                    state.previewMode = 'clean';
-                    loadPreviewPage(state.selectedPages[state.selectedPages.length - 1]);
-                }
-                return;
+        function stepPreviewSlide(delta) {
+            const slides = getPreviewSlides();
+            if (slides.length === 0) return;
+            const idx = slides.findIndex(s => s.id === state.activeSlideId);
+            const nextIdx = idx + delta;
+            if (nextIdx >= 0 && nextIdx < slides.length) {
+                selectPreviewSlide(slides[nextIdx].id);
             }
-            const idx = state.selectedPages.indexOf(state.currentPreviewPage);
-            if (idx > 0) loadPreviewPage(state.selectedPages[idx - 1]);
-        });
+        }
 
-        document.getElementById('btn-next-preview').addEventListener('click', () => {
-            if (state.previewMode === 'cover') {
-                if (state.selectedPages.length > 0) {
-                    state.previewMode = 'clean';
-                    loadPreviewPage(state.selectedPages[0]);
-                }
-                return;
-            }
-            const idx = state.selectedPages.indexOf(state.currentPreviewPage);
-            if (idx >= 0 && idx < state.selectedPages.length - 1) loadPreviewPage(state.selectedPages[idx + 1]);
-        });
+        document.getElementById('btn-prev-preview').addEventListener('click', () => stepPreviewSlide(-1));
+        document.getElementById('btn-next-preview').addEventListener('click', () => stepPreviewSlide(1));
+        el.btnStagePrev?.addEventListener('click', () => stepPreviewSlide(-1));
+        el.btnStageNext?.addEventListener('click', () => stepPreviewSlide(1));
 
-        const switchToPagePreviewMode = (mode) => {
-            const wasCover = state.previewMode === 'cover';
-            state.previewMode = mode;
-            if (wasCover && (state.currentPreviewPage || state.selectedPages.length > 0)) {
-                loadPreviewPage(state.currentPreviewPage || state.selectedPages[0]);
-            } else {
-                updatePreviewModeUI();
-            }
-        };
-        document.getElementById('mode-clean').addEventListener('click', () => switchToPagePreviewMode('clean'));
-        document.getElementById('mode-split').addEventListener('click', () => switchToPagePreviewMode('split'));
-        document.getElementById('mode-original').addEventListener('click', () => switchToPagePreviewMode('original'));
-        document.getElementById('mode-cover')?.addEventListener('click', () => { state.previewMode = 'cover'; updatePreviewModeUI(); });
+        document.getElementById('mode-clean').addEventListener('click', () => { state.previewMode = 'clean'; updatePreviewModeUI(); });
+        document.getElementById('mode-split').addEventListener('click', () => { state.previewMode = 'split'; updatePreviewModeUI(); });
+        document.getElementById('mode-original').addEventListener('click', () => { state.previewMode = 'original'; updatePreviewModeUI(); });
 
         // Klavye kısayolları: ←/→ sayfa geçişi, +/- yakınlaştırma
         window.addEventListener('keydown', (e) => {
@@ -3751,90 +4081,8 @@
                     doc.addImage(cnv.toDataURL('image/png'), 'PNG', 0, 0, 595, 842, undefined, 'FAST');
                 };
 
-                // A5 kitapçık sonuna eklenecek toner dostu, iri ve okunaklı Cevap Anahtarı sayfa(ları)
-                const createBookletAnswerKeyCanvases = (overrideStudentName) => {
-                    const canvases = [];
-                    const marginX = 32 * scale;
-                    const bottomLimit = pageH - 52 * scale;
-                    const bannerLabel = overrideStudentName
-                        ? `${formatStudentName(overrideStudentName)} - Cevap Anahtarı`
-                        : 'Cevap Anahtarı';
-
-                    const makePage = (isCont) => {
-                        const cnv = document.createElement('canvas');
-                        cnv.width = pageW;
-                        cnv.height = pageH;
-                        const ctx = cnv.getContext('2d');
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(0, 0, pageW, pageH);
-                        drawDormitoryHeaderBanner(ctx, pageW, scale, bannerLabel);
-
-                        // Başlık kutusu (toner dostu çift çizgili)
-                        const headY = 48 * scale;
-                        const headH = 34 * scale;
-                        ctx.strokeStyle = '#0f172a';
-                        ctx.lineWidth = 1.4 * scale;
-                        ctx.strokeRect(marginX, headY, pageW - marginX * 2, headH);
-                        ctx.fillStyle = '#0f172a';
-                        ctx.fillRect(marginX, headY, 4 * scale, headH);
-
-                        ctx.textAlign = 'left';
-                        ctx.textBaseline = 'middle';
-                        ctx.font = `800 ${Math.round(13.5 * scale)}px Inter, sans-serif`;
-                        ctx.fillText(
-                            isCont ? 'CEVAP ANAHTARI (Devam)' : `${getFormattedExamDate()} TARİHLİ DENEME — CEVAP ANAHTARI`,
-                            marginX + 12 * scale,
-                            headY + headH / 2
-                        );
-
-                        // Alt bilgi
-                        ctx.fillStyle = '#64748b';
-                        ctx.textAlign = 'center';
-                        ctx.font = `600 ${Math.round(8.5 * scale)}px Inter, sans-serif`;
-                        ctx.fillText('Sınav bitiminde cevaplarınızı kontrol etmek için hazırlanmıştır • Selçuklu Akademi', pageW / 2, pageH - 22 * scale);
-
-                        return { cnv, ctx, curY: headY + headH + 18 * scale };
-                    };
-
-                    let current = makePage(false);
-                    const boxW = pageW - marginX * 2;
-                    const rowH = 44 * scale;
-
-                    for (let idx = 0; idx < selectedCourses.length; idx++) {
-                        const c = selectedCourses[idx];
-                        if (current.curY + rowH > bottomLimit) {
-                            canvases.push(current.cnv);
-                            current = makePage(true);
-                        }
-                        const ctx = current.ctx;
-                        const y = current.curY;
-
-                        ctx.strokeStyle = '#cbd5e1';
-                        ctx.lineWidth = 0.9 * scale;
-                        ctx.strokeRect(marginX, y, boxW, rowH - 6 * scale);
-
-                        ctx.fillStyle = '#0f172a';
-                        ctx.textAlign = 'left';
-                        ctx.textBaseline = 'top';
-                        ctx.font = `800 ${Math.round(11 * scale)}px Inter, sans-serif`;
-                        ctx.fillText(`${idx + 1}. ${c.fullTitle}`, marginX + 10 * scale, y + 6 * scale);
-
-                        ctx.font = `700 ${Math.round(11.5 * scale)}px Inter, sans-serif`;
-                        if (c.answers && c.answers.length > 0) {
-                            const ansLine = c.answers.map(a => `${a.q}-${a.ans}`).join('    ');
-                            ctx.fillStyle = '#1e293b';
-                            ctx.fillText(ansLine, marginX + 10 * scale, y + 22 * scale);
-                        } else {
-                            ctx.fillStyle = '#64748b';
-                            ctx.font = `600 ${Math.round(10 * scale)}px Inter, sans-serif`;
-                            ctx.fillText('Cevap anahtarı otomatik ayrıştırılamadı.', marginX + 10 * scale, y + 22 * scale);
-                        }
-                        current.curY += rowH;
-                    }
-
-                    canvases.push(current.cnv);
-                    return canvases;
-                };
+                const createBookletAnswerKeyCanvases = (overrideStudentName) =>
+                    buildBookletAnswerKeyCanvases(scale, selectedCourses, overrideStudentName);
 
                 // Bir öğrencinin A4 sayfalarını kendi içinde 4'ün katına tamamlayıp Yatay A4 (842x595) A5 Katlamalı Kitapçık dizer
                 const addStudentAsA5Booklet = (studentCanvases, stNameForScratch, tailAnswerCanvases = []) => {
