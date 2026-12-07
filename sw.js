@@ -1,8 +1,9 @@
-const CACHE_NAME = 'selcuklu-akademi-v1';
+const CACHE_NAME = 'selcuklu-akademi-v2';
 const APP_SHELL = [
   './',
   './index.html',
   './logo.png',
+  './logo-outline.png',
   './manifest.json'
 ];
 const CDN_HOSTS = [
