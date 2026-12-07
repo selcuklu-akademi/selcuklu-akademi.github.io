@@ -1,24 +1,17 @@
-const CACHE_NAME = 'selcuklu-akademi-v2';
-const APP_SHELL = [
+const CACHE_NAME = 'selcuklu-akademi-portal-v1';
+const PORTAL_ASSETS = [
   './',
   './index.html',
+  './style.css',
+  './app.js',
   './logo.png',
-  './logo-outline.png',
   './manifest.json'
-];
-const CDN_HOSTS = [
-  'cdn.tailwindcss.com',
-  'cdnjs.cloudflare.com',
-  'cdn.jsdelivr.net',
-  'unpkg.com',
-  'fonts.googleapis.com',
-  'fonts.gstatic.com'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(PORTAL_ASSETS))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );
@@ -27,7 +20,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys
+          .filter((k) => (k.startsWith('selcuklu-akademi-portal-') || k === 'selcuklu-akademi-v1' || k === 'selcuklu-akademi-v2') && k !== CACHE_NAME)
+          .map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -37,13 +34,15 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Google Analytics isteklerini önbelleğe alma
-  if (url.hostname.includes('googletagmanager.com') || url.hostname.includes('google-analytics.com')) {
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
 
-  // HTML sayfaları: Ağ öncelikli (güncellemeleri anında alır, internet yoksa önbellekten açar)
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {
+  // Alt uygulamalara (/aol/, /aof/ vb.) kesinlikle müdahale etme
+  const p = url.pathname;
+  const isPortalPath = p === '/' || p === '/index.html' || p === '/style.css' || p === '/app.js' || p === '/logo.png' || p === '/logo-outline.png' || p === '/manifest.json';
+  if (!isPortalPath) return;
+
+  // HTML için ağ öncelikli (güncellemeleri anında alır, çevrimdışıysa önbellekten açar)
+  if (req.mode === 'navigate' || p === '/' || p === '/index.html') {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -58,21 +57,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Yerel varlıklar ve CDN kütüphaneleri: Önbellek öncelikli (şimşek hızında çevrimdışı yükleme)
-  const isSameOrigin = url.origin === self.location.origin;
-  const isAllowedCdn = CDN_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h));
-  if (isSameOrigin || isAllowedCdn) {
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
-          if (res && (res.status === 200 || res.type === 'opaque')) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
-        });
-      })
-    );
-  }
+  // Statik portal varlıkları için önbellek öncelikli + arka planda güncelleme
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      const networkFetch = fetch(req).then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || networkFetch;
+    })
+  );
 });

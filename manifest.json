@@ -1,12 +1,12 @@
 {
-  "name": "Selçuklu Akademi | AÖL Sınav Atölyesi",
+  "name": "Selçuklu Akademi — Dijital Eğitim Portalı",
   "short_name": "Selçuklu Akademi",
-  "description": "Hasbî Eğitim Faaliyetleri — AÖL Sınav Kitapçığı, Optik Form ve Optik Okuyucu Atölyesi",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Hasbî Eğitim Faaliyetleri — AÖL Sınav Atölyesi, AÖF Quiz Atölyesi ve Dijital Eğitim Uygulamaları",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#2563eb",
+  "background_color": "#08101e",
+  "theme_color": "#0f4c81",
   "lang": "tr",
   "icons": [
     {
