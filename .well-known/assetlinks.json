@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.selcukluakademi.app",
+      "sha256_cert_fingerprints": [
+        "61:06:F1:2C:AE:87:D8:5F:9E:5E:7D:3B:B3:E7:AE:98:B0:2A:4C:7A:3E:AB:68:61:FC:D4:98:5A:64:FF:7A:3D"
+      ]
+    }
+  }
+]

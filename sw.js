@@ -1,11 +1,16 @@
-const CACHE_NAME = 'selcuklu-akademi-portal-v2';
+const CACHE_NAME = 'selcuklu-akademi-portal-v3';
 const PORTAL_ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './logo.png',
+  './logo-outline.png',
   './manifest.json'
+];
+const FONT_HOSTS = [
+  'fonts.googleapis.com',
+  'fonts.gstatic.com'
 ];
 
 self.addEventListener('install', (event) => {
@@ -34,6 +39,24 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+
+  // Google Font'ları çevrimdışı için önbelleğe al
+  if (FONT_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith('.' + h))) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && (res.status === 200 || res.type === 'opaque')) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return res;
+        }).catch(() => cached);
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   // Alt uygulamalara (/aol/, /aof/ vb.) kesinlikle müdahale etme
