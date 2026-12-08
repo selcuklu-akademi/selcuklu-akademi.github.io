@@ -32,21 +32,23 @@
     })();
   </script>
 
-  <!-- Google Analytics 4 (Çerezsiz / Consent Mode v2 — GDPR & KVKK Uyumlu) -->
+  <!-- Google Analytics 4 (Consent Mode v2 — Açık Rıza İle Aktif, GDPR & KVKK Uyumlu) -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
+    var __saConsent = null;
+    try { __saConsent = localStorage.getItem('sa_analytics_consent_v1'); } catch (_) {}
     gtag('consent', 'default', {
       ad_storage: 'denied',
       ad_user_data: 'denied',
       ad_personalization: 'denied',
-      analytics_storage: 'denied'
+      analytics_storage: __saConsent === 'granted' ? 'granted' : 'denied'
     });
   </script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-QJLX2L0D28"></script>
   <script>
     gtag('js', new Date());
-    gtag('config', 'G-QJLX2L0D28', { anonymize_ip: true, client_storage: 'none' });
+    gtag('config', 'G-QJLX2L0D28', { anonymize_ip: true });
     function trackEvent(eventName, params) {
       try {
         if (typeof window.gtag === 'function') {
@@ -242,7 +244,7 @@
       <button type="button" id="portal-legal-open" style="background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;opacity:0.9;padding:0;">Yasal Uyarı, Gizlilik (KVKK) &amp; Telif</button>
     </div>
     <p style="margin: 0; font-size: 11px; opacity: 0.72; max-width: 720px; line-height: 1.45;">
-      T.C. MEB, Anadolu Üniversitesi veya herhangi bir resmî kurumla bağlantısı bulunmayan bağımsız ve hasbî bir araçtır. Çerezsiz çalışır; hiçbir sınav sorusu veya PDF barındırılmaz, tüm işlemler yerel cihazınızda gerçekleşir.
+      T.C. MEB, Anadolu Üniversitesi veya herhangi bir resmî kurumla bağlantısı bulunmayan bağımsız ve hasbî bir araçtır. Hiçbir sınav sorusu veya PDF barındırılmaz; tüm işlemler yerel cihazınızda gerçekleşir.
     </p>
   </footer>
 
@@ -256,12 +258,24 @@
       <div style="padding:18px;overflow-y:auto;font-size:12.5px;line-height:1.6;color:#334155;display:flex;flex-direction:column;gap:12px;">
         <div><strong style="color:#0f172a;">1. Bağımsızlık ve Marka Beyanı (6769 sayılı SMK):</strong> Selçuklu Akademi, kâr amacı gütmeyen (hasbî), reklamsız ve ücretsiz bir eğitim destek platformudur. T.C. Millî Eğitim Bakanlığı (MEB), Anadolu Üniversitesi veya herhangi bir resmî/özel kurumla bağlantısı bulunmamaktadır. “AÖL / AÖF” ifadeleri yalnızca uyumlu sınav formatını belirtmek için tanımlayıcı olarak kullanılır.</div>
         <div><strong style="color:#0f172a;">2. Telif Hakları (5846 sayılı FSEK &amp; DMCA):</strong> Sunucularımızda hiçbir sınav sorusu veya PDF dosyası barındırılmaz. Tüm işlemler kullanıcının kendi cihazında yerel gerçekleşir. Yüklenen dokümanların telif hakları ilgili hak sahiplerine aittir; ticari amaçlı çoğaltma, satış ve umuma açık dağıtım yasaktır. Yasal kullanım sorumluluğu tamamen kullanıcıya aittir.</div>
-        <div><strong style="color:#0f172a;">3. Gizlilik, KVKK (6698) &amp; GDPR:</strong> Yüklenen dosyalar, kamera görüntüleri, isimler ve sınav sonuçları hiçbir sunucuya gönderilmez. Sitemiz çerezsiz (cookieless / Consent Mode v2) çalışır; reklam, takip çerezi veya dış font sunucusu kullanmaz.</div>
+        <div><strong style="color:#0f172a;">3. Gizlilik, KVKK (6698) &amp; GDPR:</strong> Yüklenen dosyalar, kamera görüntüleri, isimler ve sınav sonuçları hiçbir sunucuya gönderilmez. Reklam veya profil çerezi kullanılmaz. Anonim ziyaret istatistiği (Google Analytics 4, IP maskelenmiş) yalnızca açık onayınızla (“Kabul Et”) etkinleştirilir; onay vermeden analiz çerezi yerleştirilmez ve tercihinizi dilediğiniz an değiştirebilirsiniz.</div>
         <div><strong style="color:#0f172a;">4. Hak İhlali ve KVKK Bildirimi (Uyar-Kaldır):</strong> Hak sahipleri, kurumlar veya ilgili kişiler tüm telif, marka, içerik veya KVKK bildirimlerini <a href="mailto:mera006@gmail.com" style="color:#0f4c81;font-weight:700;">mera006@gmail.com</a> e-posta adresine veya <a href="https://github.com/selcuklu-akademi" target="_blank" rel="noopener" style="color:#0f4c81;font-weight:700;">github.com/selcuklu-akademi</a> üzerinden iletebilir; iletilen talepler en geç 72 saat içinde değerlendirilip gereği yapılır.</div>
       </div>
-      <div style="padding:12px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:right;">
+      <div style="padding:12px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="sa-consent-reopen" style="background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:10px;padding:7px 12px;font-size:11.5px;font-weight:600;cursor:pointer;">Çerez Tercihini Değiştir</button>
         <button type="button" id="portal-legal-ok" style="background:#0f4c81;color:#fff;border:0;border-radius:10px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;">Anladım, Kapat</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Kibar Tek Seferlik Analitik Onay Şeridi (Tüm Selçuklu Akademi Alt Sayfalarında Ortak) -->
+  <div id="sa-consent-banner" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9998;width:min(94vw,580px);background:rgba(255,255,255,0.97);color:#1e293b;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,0.18);padding:12px 14px;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;backdrop-filter:blur(8px);">
+    <p style="margin:0;font-size:12px;line-height:1.45;color:#334155;flex:1 1 260px;">
+      <strong style="color:#0f172a;">Anonim Ziyaret İstatistiği:</strong> Hizmeti geliştirmek için reklam içermeyen anonim ziyaret ölçümüne (Google Analytics) izin veriyor musunuz?
+    </p>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button type="button" id="sa-consent-deny" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;border-radius:9px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer;">Reddet</button>
+      <button type="button" id="sa-consent-accept" style="background:#0f4c81;color:#fff;border:0;border-radius:9px;padding:6px 14px;font-size:11.5px;font-weight:700;cursor:pointer;">Kabul Et</button>
     </div>
   </div>
   <script>
@@ -277,6 +291,39 @@
       if (c2) c2.addEventListener('click', hide);
       if (m) m.addEventListener('click', function (e) { if (e.target === m) hide(); });
       window.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+
+      var KEY = 'sa_analytics_consent_v1';
+      var b = document.getElementById('sa-consent-banner');
+      var btnAcc = document.getElementById('sa-consent-accept');
+      var btnDen = document.getElementById('sa-consent-deny');
+      var btnRe = document.getElementById('sa-consent-reopen');
+      function clearGaCookies() {
+        try {
+          document.cookie.split(';').forEach(function (c) {
+            var n = c.split('=')[0].trim();
+            if (n === '_ga' || n.indexOf('_ga_') === 0 || n === '_gid') {
+              document.cookie = n + '=; Max-Age=0; path=/';
+              document.cookie = n + '=; Max-Age=0; path=/; domain=' + location.hostname;
+            }
+          });
+        } catch (_) {}
+      }
+      function showBanner() { if (b) { b.hidden = false; b.style.display = 'flex'; } }
+      function hideBanner() { if (b) { b.style.display = 'none'; b.hidden = true; } }
+      function applyChoice(val) {
+        try { localStorage.setItem(KEY, val); } catch (_) {}
+        if (typeof window.gtag === 'function') {
+          window.gtag('consent', 'update', { analytics_storage: val });
+        }
+        if (val === 'denied') clearGaCookies();
+        hideBanner();
+      }
+      var cur = null;
+      try { cur = localStorage.getItem(KEY); } catch (_) {}
+      if (cur !== 'granted' && cur !== 'denied') showBanner();
+      if (btnAcc) btnAcc.addEventListener('click', function () { applyChoice('granted'); });
+      if (btnDen) btnDen.addEventListener('click', function () { applyChoice('denied'); });
+      if (btnRe) btnRe.addEventListener('click', function () { hide(); showBanner(); });
     })();
   </script>
 
