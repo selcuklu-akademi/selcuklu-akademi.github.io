@@ -1,7 +1,7 @@
 {
   "name": "Selçuklu Akademi — Dijital Eğitim Portalı",
   "short_name": "Selçuklu Akademi",
-  "description": "Hasbî Eğitim Faaliyetleri — AÖL Sınav Atölyesi, AÖF Quiz Atölyesi ve Dijital Eğitim Uygulamaları",
+  "description": "Hasbî Eğitim Faaliyetleri — Açık Lise ve Açıköğretim Uyumlu Bağımsız Dijital Çalışma Atölyeleri",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
